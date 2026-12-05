@@ -1,5 +1,12 @@
 # Reviewed release and initial activation
 
+The CI-artifact lookup deliberately omits GitHub's server-side status filter:
+it returned an empty result for a confirmed successful run during the 2026-12-05
+release. `scripts/select_ci_run.py` checks the returned run's exact commit, main
+branch, push event, CI workflow path, completed status and successful conclusion.
+No eligible run is an error; it never falls back to another commit or skips the
+existing artifact/assembly checks and production approval.
+
 Pending issuer-attribution release: deploy notifications compatibility for prompt
 `eps-v7` / preparation `filing-html-text-images-v3`, then earnings config
 `eps-openai-luna-v7-v1` (`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`), then the filings parser/Exhibit 99 fixes.

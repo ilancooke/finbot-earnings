@@ -6,8 +6,45 @@ import yaml
 from scripts import build_lambda
 from scripts.build_lambda import asset_hash, build, verify_target
 from scripts.verify_release import verify
+from scripts.select_ci_run import select_run
 
 ROOT = Path(__file__).resolve().parents[1]
+
+COMMIT = 'a' * 40
+
+
+def ci_run(**changes):
+    return dict(id=100, head_sha=COMMIT, head_branch='main', event='push',
+                status='completed', conclusion='success', path='.github/workflows/ci.yml') | changes
+
+
+def test_ci_selection_handles_successful_run_without_server_status_filter():
+    payload = {'workflow_runs': [ci_run(id=400, conclusion='failure'),
+        ci_run(id=300, event='pull_request'), ci_run(id=250), ci_run(id=200)]}
+    assert select_run(payload, COMMIT) == 250
+
+
+@pytest.mark.parametrize('changes', [
+    {'head_sha': 'b' * 40}, {'head_branch': 'feature'}, {'event': 'pull_request'},
+    {'status': 'in_progress'}, {'conclusion': 'failure'}, {'conclusion': None},
+    {'path': '.github/workflows/deploy.yml'}, {'path': None}, {'id': True}, {'id': -1},
+])
+def test_ci_selection_refuses_ineligible_release_sources(changes):
+    with pytest.raises(ValueError, match='No completed successful'):
+        select_run({'workflow_runs': [ci_run(**changes)]}, COMMIT)
+
+
+@pytest.mark.parametrize('payload', [{}, {'workflow_runs': None}, None])
+def test_ci_selection_rejects_malformed_api_responses(payload):
+    with pytest.raises(ValueError, match='Invalid GitHub'):
+        select_run(payload, COMMIT)
+
+
+def test_ci_selection_does_not_fall_back_to_another_commit_or_empty_result():
+    with pytest.raises(ValueError, match='No completed successful'):
+        select_run({'workflow_runs': []}, COMMIT)
+    with pytest.raises(ValueError, match='full lowercase'):
+        select_run({'workflow_runs': [ci_run()]}, 'short')
 
 
 def test_build_refuses_to_replace_unrelated_directory(tmp_path):
@@ -123,6 +160,7 @@ def test_deployment_reuses_ci_artifact_and_requires_review_before_apply():
     preparation = "\n".join(step.get("run", "") for step in prepare["steps"])
     application = "\n".join(step.get("run", "") for step in apply["steps"])
     assert "gh run download" in preparation and "event=push" in preparation
+    assert 'scripts/select_ci_run.py' in preparation and 'status=success' not in preparation
     assert "--method template" in preparation and "--app release/cdk.out" in preparation
     assert "cdk deploy" not in preparation
     assert "--app release/cdk.out" in application and "build_lambda" not in application

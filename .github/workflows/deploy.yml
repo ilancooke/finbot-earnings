@@ -49,10 +49,12 @@ jobs:
           commit="${REQUESTED_COMMIT:-$DISPATCH_SHA}"
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           git merge-base --is-ancestor "$commit" origin/main
-          run_id=$(gh api --method GET "repos/$GH_REPO/actions/workflows/ci.yml/runs" \
-            -f head_sha="$commit" -f branch=main -f event=push -f status=success \
-            --jq '.workflow_runs[0].id // empty')
-          test -n "$run_id"
+          # GitHub can return no runs with a status filter despite a successful
+          # run. Validate commit, branch, event, workflow and success locally.
+          gh api --method GET "repos/$GH_REPO/actions/workflows/ci.yml/runs" \
+            -f head_sha="$commit" -f branch=main -f event=push -f per_page=100 \
+            > /tmp/earnings-ci-runs.json
+          run_id=$(python3 scripts/select_ci_run.py /tmp/earnings-ci-runs.json "$commit")
           gh run download "$run_id" --name "earnings-release-$commit" --dir release
           jq -e --arg commit "$commit" '.commit == $commit' release/release-manifest.json
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
