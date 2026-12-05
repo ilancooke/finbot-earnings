@@ -1,5 +1,5 @@
 {
-  "version": "eps-openai-luna-v6-v1",
+  "version": "eps-openai-luna-v6-v2",
   "provider": "openai",
   "model": "gpt-6-luna",
   "endpoint": "https://api.openai.com/v1",
@@ -9,10 +9,10 @@
   "response_schema_sha256": "658af83969c4712a81c7a523fb79c0f56a2e9255a71b3ced3ed9441f3f312d94",
   "transport_schema_version": "openai-fiscal-v2-union-v1",
   "transport_schema_sha256": "137dec3a52ac17713243b92ccbe5fe16184617ef1bbe09915b132095408e08bb",
-  "preparation_version": "filing-html-text-images-v1",
-  "preparation_sha256": "5cfc53e8d4522b42d1ff69340c3861691839ae9e399fc53b32da7f56c4a6bd38",
+  "preparation_version": "filing-html-text-images-v2",
+  "preparation_sha256": "fdde97b5bcec13e8486c26a99dadad0afe9ae0f5c9e52533d0f2494f55e29034",
   "adapter_version": "openai-luna-fiscal-v1",
-  "implementation_sha256": "5bbf49eee3d17a97a64904a7af3177727c92da378fdab10168b33e9c1c12de75",
+  "implementation_sha256": "c525a06d279a00c650818efafc17ac6538c5264b7703b6717e395423be9c1476",
   "sdk_versions": {
     "openai": "2.54.0",
     "httpx": "0.28.1",

@@ -5,7 +5,7 @@
   "filing_topic_arn": "arn:aws:sns:us-east-1:559007813222:finbot-prod-filing-ready",
   "source_bucket": "finbot-prod-state-artifacts82dd59a1-8gt63rcgmaua",
   "consumption_enabled": true,
-  "fiscal_config_sha256": "e871d66c10ec2be3458efd113617e19b4e53726de68791c5053a4bb8cae15097",
+  "fiscal_config_sha256": "ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f",
   "openai_secret_name": "finbot-earnings-prod/openai-project-key",
   "alarm_email": "ilancooke@gmail.com"
 }

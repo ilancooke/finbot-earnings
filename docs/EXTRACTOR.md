@@ -7,12 +7,21 @@ not publish events, claim work, load `.env`, fetch web resources or write files.
 
 ## API and receipt
 
-`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v6-v1`
+`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v6-v2`
 configuration. It checks packaged implementation hashes, prompt/schema hashes,
 compiled transport schema and installed dependency versions before use. Resources
 live in `src/finbot_earnings/processing/fiscal/resources/` and ship in the wheel.
 Changing behavior requires a new configuration version and digest; do not rewrite
 the initial version after it has identified persisted work.
+
+The 2026-12-05 v2 preparation update replaces the raster filename/header agreement
+rule with verified byte-format detection. Its preparation identity is
+`filing-html-text-images-v2`; model, prompt, schema, dependencies and limits remain
+unchanged. Canonical config SHA-256:
+`ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
+The original v1 identity and saved results remain historical evidence. New
+configuration identities produce distinct work/events; this change does not
+automatically replay prior results or clear upstream terminal checkpoints.
 
 `make_client(api_key, http_client=None)` requires explicit credential injection.
 `OpenAIFiscalExtractor(client).extract(filing, source, run_id="initial", attempt=1)`
@@ -55,12 +64,19 @@ failures are terminal. `insufficient_quota` is terminal even with HTTP 429.
 ## Frozen bounds and unsupported inputs
 
 These are application admission limits, intentionally below the provider maxima.
-Any selected PDF/TXT/WEBP/other unsupported member, conflicting filename/MIME, bad
+Any selected PDF/TXT/WEBP/other unsupported member, incompatible HTML MIME, bad
 raster, animated image or exceeded bound rejects the **whole snapshot**. Unsupported
 formats are collected before source reads. No truncation, image transformation,
 attachment omission, subset extraction or multi-call split. JPEG/PNG/GIF bytes
 remain original. HTML5 parsing respects BOM/declared encodings; undecodable bytes
 go to `unsupported_document_encoding` review instead of silent replacement.
+
+Raster suffixes `.jpg`/`.jpeg`/`.png`/`.gif` authorize image handling. Their MIME
+headers are retained as provenance, even when missing or wrong. Only verified
+JPEG/PNG/non-animated GIF byte encodings are accepted, and the model data URL uses
+that detected encoding. A PNG named `.jpg` with an `image/jpeg` header is therefore
+sent as `data:image/png;base64,...`, without changing its bytes or saved manifest.
+Unsupported encodings hidden under a supported suffix still go to review.
 
 | Configuration bound | Inclusive limit |
 | --- | --- |
@@ -113,7 +129,8 @@ generated with the referenced evals helper and frozen in
 `tests/fixtures/fiscal_html_parity.json`; normal tests never import a sibling repo.
 
 Deliberate production safeguards: finite per-member/aggregate/request/text/token
-bounds, strict byte decoding, MIME/extension consistency, bounded response streaming,
+bounds, strict byte decoding, HTML MIME/extension consistency, verified raster
+encoding independent of source labels, bounded response streaming,
 structured safe outcomes and receipts. Launch excludes WEBP under D07b even though
 the reference helper supports it. No Anthropic/Bedrock branch, evaluator, pricing
 engine, label UI or sibling dependency was ported.

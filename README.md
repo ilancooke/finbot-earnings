@@ -28,7 +28,16 @@ and golden-data review belong to `finbot-filing-evals`.
 
 **Source and deployed mapping both have consumption enabled.** Keep enabled consumption in subsequent normal updates.
 The worker has no Lambda reservation; its SQS source caps concurrency at two.
-The frozen extractor/configuration and 50-case Linux parity remain unchanged.
+The image-validation update prepares `eps-openai-luna-v6-v2` /
+`filing-html-text-images-v2` for release. It detects JPEG/PNG/GIF encoding from
+verified bytes even when SEC image filenames and MIME headers disagree, preserving
+all original source evidence. Model, prompt, response schemas, dependencies and bounds are
+unchanged. The deployment config pins the new digest; this source change has not
+been deployed. Release the notifications schema accepting preparation v1/v2 first,
+then earnings, then the filings producer fix. Recover existing terminal acquisition
+records separately. Offline verification passed 191 earnings tests and the saved
+50-filing request/response parity replay; all 22 captured failed images pass the
+repaired preparation path without model calls. See the [current checkpoint](ROADMAP.md#current-checkpoint).
 
 ## Start or resume a milestone
 
@@ -66,6 +75,9 @@ commits outcome plus event/publication intent atomically. The new contract is
 - **HTML plus original JPEG/PNG/non-animated GIF images** is supported. **TXT/PDF
   and other formats are deferred.** Any unsupported selected member sends the
   whole snapshot to review before inference, including mixed HTML/PDF.
+- Raster suffixes select bounded image handling; verified bytes determine model
+  media type. Original filename and content type remain in the input receipt.
+  HTML still requires a compatible HTML content type when one is supplied.
 - Oversized complete snapshots go to review with member/bound diagnostics. Never
   truncate documents, transform images, omit selected attachments or split extraction.
 - Different filings/snapshots/configurations/fresh runs publish independently even
@@ -74,7 +86,7 @@ commits outcome plus event/publication intent atomically. The new contract is
 - New `earnings-work:v2`, `earnings-processing:v2` and `EPS2#` storage namespaces
   preserve legacy jobs/events without migration, merging or automatic republication.
 
-Frozen `eps-openai-luna-v6-v1` bounds: 16 HTML, 64 images, 16 MiB per HTML,
+Frozen `eps-openai-luna-v6-v2` bounds: 16 HTML, 64 images, 16 MiB per HTML,
 64 MiB total source, 2 MiB prepared text, 8 MiB/image, 48 MiB total images,
 16 million pixels/8,192 longest-side pixels per image, 96 MiB encoded request,
 900,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.

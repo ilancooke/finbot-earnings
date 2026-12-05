@@ -11,6 +11,24 @@ ordinary releases preserve the enabled state.
 usage/cost/timings, backlog and provider limits. All commands run from this package.
 Keep provider credential values out of commands, chat, Git and release evidence.
 
+## Image-validation release (prepared 2026-12-05; not deployed)
+
+Release order: notifications with preparation v1/v2 schema support, earnings with
+`eps-openai-luna-v6-v2`, then the compatible filings acquisition validator. Preserve
+enabled consumption and the existing notification cutoff/preferences. Use normal
+reviewed release workflows; no new resources or discovery cutoff changes are needed.
+The earnings config pin is
+`ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
+Inspect that exact digest in the release manifest and Lambda environment together
+with the newly built code asset. No live deployment was performed for this change.
+
+Existing image `ACQUIRE` terminal checkpoints require separate targeted recovery;
+deploying code or redriving SQS alone will not clear them. Preserve prior failure
+evidence, verify the repaired versions are active, and review a complete recovered
+filing through readiness/extraction/notification before expanding recovery. Recovery
+can make paid extraction calls and send email. Do not purge queues, reopen unrelated
+failures, replay historical accepted results or reset attempts/notification history.
+
 ## Historical failed attempt and concurrency decision — 2026-10-26
 
 The user deployed `finbot-earnings-release-access` successfully, stack ARN

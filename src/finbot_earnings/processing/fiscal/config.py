@@ -47,13 +47,13 @@ def configuration():
     inventory = json.loads(resource("implementation.json"))
     preparation = {name: inventory["files"][name] for name in ("html_text.py", "prepare.py")}
     return dict(
-        version="eps-openai-luna-v6-v1", provider="openai", model="gpt-6-luna",
+        version="eps-openai-luna-v6-v2", provider="openai", model="gpt-6-luna",
         endpoint="https://api.openai.com/v1", prompt_version="eps-v6",
         prompt_sha256=sha256(resource("eps-v6.txt")).hexdigest(),
         response_schema_version="earnings_eps.fiscal.v2",
         response_schema_sha256=sha256(resource("earnings_eps_fiscal_v2.schema.json")).hexdigest(),
         transport_schema_version="openai-fiscal-v2-union-v1", transport_schema_sha256=digest(transport_schema()),
-        preparation_version="filing-html-text-images-v1", preparation_sha256=digest(preparation),
+        preparation_version="filing-html-text-images-v2", preparation_sha256=digest(preparation),
         adapter_version="openai-luna-fiscal-v1", implementation_sha256=digest(inventory), sdk_versions=SDK_VERSIONS,
         acceptance_policy="fiscal-eps-acceptance-v1",
         request_settings=dict(max_output_tokens=4096, reasoning_effort="medium", image_detail="high",

@@ -22,9 +22,10 @@ def member_format(ref):
     unspecified = mime in {"", "application/octet-stream"}
     if suffix in {"htm", "html", "xhtml"} and (unspecified or mime in HTML_MIMES):
         return "html"
-    kind = IMAGE_EXTENSIONS.get(suffix)
-    if kind and (unspecified or mime == "image/" + kind):
-        return kind
+    # A raster suffix selects bounded image handling, not its encoding. SEC
+    # filenames and response MIME types can both disagree with valid bytes.
+    if suffix in IMAGE_EXTENSIONS:
+        return "image"
     return None
 
 
@@ -70,17 +71,20 @@ def preflight(filing, limits):
         raise ExtractionProblem("review_required", reasons)
 
 
-def verify_image(raw, kind, ref, limits):
+def verify_image(raw, ref, limits):
+    """Return the verified byte format without changing the original image."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(raw)) as image:
-                if image.format.lower() != kind or getattr(image, "n_frames", 1) != 1:
+            with Image.open(BytesIO(raw), formats=("JPEG", "PNG", "GIF")) as image:
+                kind = image.format.lower()
+                if kind not in limits["image_formats"] or getattr(image, "n_frames", 1) != 1:
                     raise ValueError("unsupported encoding or frames")
                 check_bound("max_image_pixels", image.width * image.height, limits, ref=ref)
                 check_bound("max_image_dimension", max(image.size), limits, ref=ref)
                 image.verify()
-    except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+                return kind
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise problem("invalid_selected_image", "input", outcome="review_required",
                       artifact_id=ref.artifact_id, filename=ref.filename) from None
 
@@ -126,7 +130,7 @@ def prepare(filing, source, config):
             check_bound("max_text_bytes", text_bytes, limits, members=filing.artifacts)
             blocks.append(dict(type="input_text", text=text))
         else:
-            verify_image(raw, kind, ref, limits)
+            kind = verify_image(raw, ref, limits)
             image_count += 1
             blocks.append(dict(type="input_image", detail="high",
                                image_url=f"data:image/{kind};base64," + b64encode(raw).decode("ascii")))

@@ -55,6 +55,34 @@ Suggested new-session instruction:
 
 ## Current checkpoint
 
+- Date: 2026-12-05. Post-launch image-validation repair implemented locally, not
+  committed or deployed. All six launch milestones remain complete.
+- Scope: byte-verified JPEG/PNG/non-animated GIF inputs despite incorrect SEC
+  raster filenames/headers. Original bytes and provenance, model/prompt/response
+  schemas, dependency pins and input limits are preserved. Corrupt/unsupported/
+  animated/oversized images still reject the complete request.
+- Frozen config: `eps-openai-luna-v6-v2`, preparation
+  `filing-html-text-images-v2`, canonical digest
+  `ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`;
+  implementation inventory and production config pin updated together.
+- Verification: 191 earnings tests, 961 filings tests (9 opt-in container cases
+  skipped), 57 notification tests, compilation and package builds all pass.
+  Earnings strict/no-lookups CDK synthesis passes. Saved 353-file/50-filing parity
+  replay preserves all canonical request hashes and 83 observations. All 22
+  captured failed SEC PNGs pass repaired producer and consumer paths offline.
+  No live AWS mutations, model calls, emails, queue redrive or terminal resets.
+- Uncommitted earnings files: README/ROADMAP, CONTRACTS/EXTRACTOR/PRODUCTION_PARITY/
+  RELEASE_RUNBOOK/V0_DECISIONS docs, event documentation schema, production config
+  digest, fiscal config/preparation modules and frozen inventories, and extractor
+  tests. Related producer/docs/tests and notification schema/tests/docs are in
+  their own repos. Earlier filings universe changes were preserved.
+- Next: review/commit each repo; release notifications compatibility first,
+  earnings second, filings third. Then plan a separately reviewed targeted
+  recovery of existing image terminal checkpoints. Ordinary SQS redrive is
+  insufficient; unrelated link/enumeration failures remain outside this scope.
+
+### Previous deployment checkpoint (2026-10-26)
+
 - Date: 2026-10-26. **All six milestones complete.** The protected enabled release,
   fresh genuine SQS-triggered extraction/output receipt and duplicate reuse passed.
 - Repository: `main` at deployed commit

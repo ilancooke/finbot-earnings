@@ -141,7 +141,8 @@ Milestone 2 implements and tests this compilation and request settings.
 
 ## Configuration and processing record versions
 
-Milestone 2 freezes `eps-openai-luna-v6-v1` in the isolated extractor's
+Milestone 2 froze `eps-openai-luna-v6-v1`. The 2026-12-05 image-validation update
+freezes `eps-openai-luna-v6-v2` in the isolated extractor's
 `resources/configuration.json`; it is distinct from the legacy configuration
 dataclass. [EXTRACTOR.md](EXTRACTOR.md) specifies its bounds, receipt API and pins.
 An immutable configuration document includes these keys:
@@ -153,7 +154,7 @@ An immutable configuration document includes these keys:
 | `prompt_version`, `prompt_sha256` | `eps-v6` and SHA-256 of exact UTF-8 prompt file bytes |
 | `response_schema_version`, `response_schema_sha256` | `earnings_eps.fiscal.v2` and exact local schema file-byte digest |
 | `transport_schema_version`, `transport_schema_sha256` | `openai-fiscal-v2-union-v1` and canonical compiled-schema digest |
-| `preparation_version`, `preparation_sha256` | `filing-html-text-images-v1` and versioned preparation implementation/inventory digest |
+| `preparation_version`, `preparation_sha256` | `filing-html-text-images-v2` and versioned preparation implementation/inventory digest; historical v1 events remain valid |
 | `adapter_version`, `sdk_versions` | Traceable adapter version and exact SDK/parser/image dependency versions |
 | `acceptance_policy` | `fiscal-eps-acceptance-v1` |
 | `request_settings` | Tested request settings, high image detail, 120-second timeout, zero SDK retries; application budgets attempts separately |
@@ -257,6 +258,12 @@ is the documentation schema. All listed fields are required, no additional field
 Values follow the version register and hash rules above. The reference resolves
 full prompt/schema/preparation/transport versions/hashes, settings, raw response,
 usage, input manifest, outcomes and timing. No secret values in provenance.
+
+The event schema accepts preparation `filing-html-text-images-v1` and
+`filing-html-text-images-v2`; the latter identifies the 2026-12-05 byte-format
+validation fix. This adds an admitted provenance value without changing the
+`earnings.extracted` 1.0 envelope or fiscal meaning. Deploy compatible downstream
+schema validators before emitting v2 events. Historical v1 events remain valid.
 
 Source fields must equal saved input; all ID/reference suffixes and the config
 hash must agree with the recomputed work digest. All observations share one fiscal

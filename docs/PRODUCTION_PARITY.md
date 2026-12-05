@@ -1,5 +1,14 @@
 # Production port parity — Milestone 5
 
+Revalidated offline 2026-12-05 for `eps-openai-luna-v6-v2`, config digest
+`ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
+The complete 353-file inventory passed; all 50 requests matched the saved canonical
+request hashes, and all 189 members / 83 observations survived replay unchanged.
+The same documented timestamp spelling normalization applies. No source evidence,
+labels or saved responses were changed; no provider calls were made. This verifies
+unchanged baseline behavior after the image format fix, not live acceptance of new
+filings. The original milestone identities and evidence below remain historical.
+
 Verified 2026-10-25. The focused production source preserves the measured v6
 extraction configuration on all 50 saved filing packages. All 189 original members
 were supplied in order; all 83 saved EPS observations and normalized usage values

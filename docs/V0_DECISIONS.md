@@ -14,12 +14,12 @@ approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented
 | Input | Producer-owned `filing.ready` / `1.0`, unchanged |
 | Model response | `earnings_eps.fiscal.v2`, exact tested local schema |
 | Prompt | `eps-v6`, unchanged tested prompt |
-| Preparation | `filing-html-text-images-v1`, traceable port of evals preparation |
+| Preparation | `filing-html-text-images-v2`, byte-verified raster encoding update to the evals port |
 | OpenAI transport schema | `openai-fiscal-v2-union-v1`, tested conditional-to-union compilation |
 | Acceptance policy | `fiscal-eps-acceptance-v1` |
 | Output | `earnings.extracted` / `1.0`, new event family |
 | Work/record namespaces | `earnings-work:v2` / `earnings-processing:v2` |
-| Configuration version | `eps-openai-luna-v6-v1`, frozen in Milestone 2's isolated extractor |
+| Configuration version | `eps-openai-luna-v6-v2`, frozen image-validation update (2026-12-05) |
 
 The isolated port implements preparation/transport with [hashes, pins and bounds](EXTRACTOR.md).
 Milestone 3 integrates that boundary with version-2 storage, transactional

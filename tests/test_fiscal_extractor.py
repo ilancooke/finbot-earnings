@@ -50,7 +50,8 @@ def snapshot(extra=(), images=0):
         artifact_id = accession + "/" + name
         bodies[artifact_id] = raw
         payload["artifacts"].append(dict(artifact_id=artifact_id, filename=name,
-            s3_uri="s3://artifacts/" + artifact_id, size_bytes=len(raw), content_type=mime))
+            s3_uri="s3://artifacts/" + artifact_id, size_bytes=len(raw),
+            **({"content_type": mime} if mime is not None else {})))
     return FilingReady.parse(rehash(payload)), Documents(bodies)
 
 
@@ -127,6 +128,41 @@ def test_original_supported_image_formats(kind):
     assert block["image_url"] == f"data:image/{extension};base64," + __import__("base64").b64encode(raw).decode()
 
 
+@pytest.mark.parametrize("kind,name,mime", [
+    ("PNG", "page.jpg", "image/jpeg"),  # Observed SEC filename and header mismatch.
+    ("PNG", "page.jpg", "image/png"),
+    ("JPEG", "page.PNG", "image/png"),
+    ("GIF", "page.jpeg", "image/jpeg"),
+    ("PNG", "page.gif", "application/octet-stream"),
+    ("PNG", "page.jpg", "text/plain"),
+    ("PNG", "page.jpg", None),
+])
+def test_verified_bytes_determine_model_mime_and_original_provenance_is_preserved(kind, name, mime):
+    raw = image_bytes(kind)
+    filing, source = snapshot(extra=[(name, raw, mime)])
+    calls = []
+    def handler(request):
+        calls.append(request)
+        blocks = json.loads(request.content)["input"][0]["content"]
+        block = next(b for b in blocks if b["type"] == "input_image")
+        prefix, encoded = block["image_url"].split(",", 1)
+        assert prefix == f"data:image/{kind.lower()};base64"
+        assert b64decode(encoded) == raw
+        assert dict(type="input_text", text="Source attachment: " + name) in blocks
+        return httpx.Response(200, json=native())
+    extractor, client = adapter(handler)
+    try:
+        receipt = extractor.extract(filing, source)
+    finally:
+        client.close()
+    assert len(calls) == 1 and receipt["outcome"] == "extracted"
+    assert receipt["input"] == filing.to_dict()
+    ref = next(r for r in filing.artifacts if r.filename == name)
+    assert ref.content_type == mime
+    assert next(d for d in receipt["documents"] if d["artifact_id"] == ref.artifact_id) == dict(
+        artifact_id=ref.artifact_id, filename=name, size_bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+
 @pytest.mark.parametrize("name,mime", [("supplement.pdf", "application/pdf"), ("notes.txt", "text/plain"),
     ("extra.webp", "image/webp"), ("misleading.html", "application/pdf"), ("lie.pdf", "text/html")])
 def test_unsupported_member_reviews_whole_snapshot_before_io_or_provider(name, mime):
@@ -141,12 +177,18 @@ def test_unsupported_member_reviews_whole_snapshot_before_io_or_provider(name, m
     assert all(r["code"] == "unsupported_selected_format" and r["artifact_id"] for r in result["reasons"])
 
 
-@pytest.mark.parametrize("kind", ["corrupt", "wrong_format", "animated"])
+@pytest.mark.parametrize("kind", ["corrupt", "unsupported", "html", "truncated", "bad_crc", "animated", "animated_png"])
 def test_invalid_images_reject_complete_request(kind):
-    raw = b"invalid" if kind == "corrupt" else image_bytes("JPEG")
-    if kind == "animated":
+    raw = dict(corrupt=b"invalid", unsupported=image_bytes("WEBP"),
+               html=b"<html>not an image</html>", truncated=image_bytes()[:40]).get(kind, image_bytes())
+    if kind == "bad_crc":
+        # Damage the IDAT checksum after Image.open's header parsing.
+        damaged = bytearray(raw)
+        damaged[-13] ^= 1
+        raw = bytes(damaged)
+    if kind in {"animated", "animated_png"}:
         stream = BytesIO()
-        Image.new("RGB", (2, 2), "red").save(stream, format="GIF", save_all=True,
+        Image.new("RGB", (2, 2), "red").save(stream, format="GIF" if kind == "animated" else "PNG", save_all=True,
                                               append_images=[Image.new("RGB", (2, 2), "blue")])
         raw = stream.getvalue()
     name, mime = ("page.gif", "image/gif") if kind == "animated" else ("page.png", "image/png")
@@ -157,6 +199,7 @@ def test_invalid_images_reject_complete_request(kind):
     finally:
         client.close()
     assert result["outcome"] == "review_required" and result["reasons"][0]["code"] == "invalid_selected_image"
+    assert not result["provider_called"]
 
 
 @pytest.mark.parametrize("bound", ["max_documents", "max_images", "max_document_bytes", "max_image_bytes",
