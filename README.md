@@ -105,7 +105,9 @@ delivery is not promised. Unknown usage remains explicit.
 ## Local setup and offline verification
 
 Use this repository's environment. Python 3.11+ is required; CI/Lambda uses 3.13,
-and CDK tooling uses Node 24.
+and CDK tooling uses Node 24. Lambda ZIP assets are built without Docker.
+CI verifies asset-only imports and image decoders natively on Linux x86_64/Python
+3.13; local development uses the repo environment.
 
 ```bash
 python3 -m venv .venv

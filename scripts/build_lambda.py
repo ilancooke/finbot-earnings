@@ -1,8 +1,9 @@
-"""Build the pinned Python 3.13/Linux x86_64 Lambda asset without Docker or AWS."""
+"""Build the pinned Python 3.13/Linux x86_64 Lambda asset without AWS calls."""
 
 import argparse
 import hashlib
 import json
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -36,7 +37,7 @@ def build(output):
         shutil.copytree(ROOT / "src/finbot_earnings", staged / "finbot_earnings",
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         # Native Linux wheels cannot load in a macOS host interpreter. The mandatory
-        # target-container check below validates the complete asset before release.
+        # native CI check below validates the complete asset before release.
         program = "import sys; sys.path.insert(0," + repr(str(staged)) + "); import finbot_earnings.processing.lambda_handler"
         subprocess.run([sys.executable, "-I", "-S", "-c", program], cwd=temporary, check=True)
         for cache in staged.rglob("__pycache__"):
@@ -49,17 +50,18 @@ def build(output):
 
 
 def verify_target(output):
-    subprocess.run(["docker", "run", "--rm", "--platform", "linux/amd64", "--network", "none",
-        "--read-only", "--tmpfs", "/tmp", "--entrypoint", "python", "-e", "PYTHONDONTWRITEBYTECODE=1",
-        "-v", str(Path(output).resolve()) + ":/asset:ro",
-        "-v", str(ROOT / "scripts/check_lambda_asset.py") + ":/check.py:ro",
-        "public.ecr.aws/lambda/python:3.13", "-I", "-S", "/check.py", "/asset"], check=True)
+    if (sys.platform != "linux" or platform.machine() != "x86_64"
+            or sys.version_info[:2] != (3, 13)):
+        raise ValueError("Target verification requires Linux x86_64 Python 3.13; run it in CI")
+    expected = json.loads((ROOT / "infra/cdk/config.prod.json").read_text())["fiscal_config_sha256"]
+    subprocess.run([sys.executable, "-I", "-S", str(ROOT / "scripts/check_lambda_asset.py"),
+                    str(Path(output).resolve()), expected], check=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build/lambda")
-    parser.add_argument("--verify-target", action="store_true", help="Verify imports/decoders in the offline Lambda container")
+    parser.add_argument("--verify-target", action="store_true", help="Verify asset imports/decoders on native Linux x86_64 Python 3.13")
     args = parser.parse_args()
     result = build(args.output)
     if args.verify_target:

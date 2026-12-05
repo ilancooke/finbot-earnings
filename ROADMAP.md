@@ -55,8 +55,21 @@ Suggested new-session instruction:
 
 ## Current checkpoint
 
-- Date: 2026-12-05. Post-launch image-validation repair implemented locally, not
-  committed or deployed. All six launch milestones remain complete.
+- Date: 2026-12-05. Post-launch image-validation code is committed/pushed; earnings
+  deployment awaits successful CI. Notification v1/v2 compatibility was deployed
+  by the user. All six original launch milestones remain complete.
+- CI follow-up: run `47475541912` failed because the asset checker hardcoded the
+  old v1 config digest. Docker itself pulled/started successfully. Uncommitted
+  follow-up replaces that Docker invocation with a native Linux x86_64/Python 3.13
+  CI check using the current committed deployment pin. Asset-only imports, native
+  decoder checks, frozen identities and the network guard remain enforced.
+- Deployment direction: local Docker/Compose and homelab support are retired
+  across the workspace. Filings retains its AWS Fargate image build/runtime checks
+  in hosted CI. Lambda release validation uses no Docker. Other platforms can
+  build Lambda ZIP assets but rely on native Linux/Python 3.13 CI for verification.
+- Follow-up verification: 195 earnings tests pass, including compatible/incompatible
+  native host checks; all seven affected package suites and filings infrastructure checks pass (1,396 tests,
+  nine hosted-CI image cases skipped locally). Compilation and diff checks pass.
 - Scope: byte-verified JPEG/PNG/non-animated GIF inputs despite incorrect SEC
   raster filenames/headers. Original bytes and provenance, model/prompt/response
   schemas, dependency pins and input limits are preserved. Corrupt/unsupported/
@@ -71,11 +84,11 @@ Suggested new-session instruction:
   replay preserves all canonical request hashes and 83 observations. All 22
   captured failed SEC PNGs pass repaired producer and consumer paths offline.
   No live AWS mutations, model calls, emails, queue redrive or terminal resets.
-- Uncommitted earnings files: README/ROADMAP, CONTRACTS/EXTRACTOR/PRODUCTION_PARITY/
-  RELEASE_RUNBOOK/V0_DECISIONS docs, event documentation schema, production config
-  digest, fiscal config/preparation modules and frozen inventories, and extractor
-  tests. Related producer/docs/tests and notification schema/tests/docs are in
-  their own repos. Earlier filings universe changes were preserved.
+- Uncommitted earnings follow-up: README/ROADMAP, AWS_RUNTIME/PRODUCTION_PARITY/
+  RELEASE_RUNBOOK docs, build_lambda/check_lambda_asset scripts and release-tool
+  tests. The v2 extraction implementation/config remains unchanged by this CI fix.
+  Related Docker retirement edits live in their owning repos and workspace guidance.
+  Earlier unrelated workspace/package work was preserved.
 - Next: review/commit each repo; release notifications compatibility first,
   earnings second, filings third. Then plan a separately reviewed targeted
   recovery of existing image terminal checkpoints. Ordinary SQS redrive is

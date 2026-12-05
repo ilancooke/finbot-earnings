@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts.build_lambda import asset_hash, build
+from scripts import build_lambda
+from scripts.build_lambda import asset_hash, build, verify_target
 from scripts.verify_release import verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,31 @@ def test_asset_digest_changes_with_contents_and_ignores_host_directory(tmp_path)
     assert asset_hash(first) == asset_hash(second)
     (second / "handler.py").write_text("version2")
     assert asset_hash(first) != asset_hash(second)
+
+
+def test_native_target_check_uses_asset_only_imports_and_current_deployment_pin(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(build_lambda.sys, 'platform', 'linux')
+    monkeypatch.setattr(build_lambda.sys, 'version_info', (3, 13))
+    monkeypatch.setattr(build_lambda.platform, 'machine', lambda: 'x86_64')
+    calls = []
+    monkeypatch.setattr(build_lambda.subprocess, 'run', lambda args, **kwargs: calls.append((args, kwargs)))
+    verify_target(tmp_path)
+    args, options = calls[0]
+    expected = json.loads((ROOT / 'infra/cdk/config.prod.json').read_text())['fiscal_config_sha256']
+    assert args == [build_lambda.sys.executable, '-I', '-S', str(ROOT / 'scripts/check_lambda_asset.py'),
+                    str(tmp_path.resolve()), expected]
+    assert options == {'check': True}
+
+
+@pytest.mark.parametrize('system,machine,version', [('darwin', 'arm64', (3, 13)),
+    ('linux', 'aarch64', (3, 13)), ('linux', 'x86_64', (3, 14))])
+def test_native_target_check_refuses_incompatible_host(monkeypatch, tmp_path, system, machine, version):
+    monkeypatch.setattr(build_lambda.sys, 'platform', system)
+    monkeypatch.setattr(build_lambda.sys, 'version_info', version)
+    monkeypatch.setattr(build_lambda.platform, 'machine', lambda: machine)
+    with pytest.raises(ValueError, match='requires Linux x86_64 Python 3.13'):
+        verify_target(tmp_path)
 
 
 def test_tampered_or_wrong_commit_release_cannot_be_deployed(tmp_path):

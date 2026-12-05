@@ -42,8 +42,10 @@ the secret. CDK scopes runtime permission to that exact secret ARN; secure popul
 | `EARNINGS_OPENAI_SECRET_ARN` | Complete dedicated Secrets Manager secret ARN |
 | `EARNINGS_OUTPUT_QUEUE_URL` | Operator output peeking only; optional for worker |
 
-Current frozen config `eps-openai-luna-v6-v1` digest:
-`e871d66c10ec2be3458efd113617e19b4e53726de68791c5053a4bb8cae15097`.
+Prepared source config `eps-openai-luna-v6-v2` digest:
+`ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
+The v1 deployment remains historical evidence; release the v2 code and matching
+environment pin together through the reviewed workflow.
 The fiscal path does not interpret legacy `EARNINGS_EXTRACTION_CONFIG` as its
 configuration. CDK now supplies the digest and dedicated secret ARN. The direct smoke verifies provider access; user-reported model limits and
 activation readiness are recorded in RELEASE_EVIDENCE.
@@ -130,8 +132,10 @@ Only the fiscal filing consumer runs in Lambda. Evaluation, acquisition and lega
 Nova paths remain removed. requirements-lambda.txt pins the complete runtime closure;
 seven frozen fiscal pins are unchanged. build_lambda.py uses Linux x86_64 binary
 wheels with no dependency resolution; --verify-target checks asset-only imports,
-frozen identities, HTML and native JPEG/PNG/GIF decoding in the network-disabled
-Lambda Python 3.13 container. CI requires that check. Source/dependency changes
+frozen identities, HTML and native JPEG/PNG/GIF decoding on the hosted Linux
+x86_64/Python 3.13 CI runner, with network access blocked by the check. The asset
+config must match the current committed deployment pin; no historical digest is
+hardcoded. CI requires that check; no Docker runtime is used. Source/dependency changes
 require rebuilding before synthesis. See the runbook for commands.
 
 CI packages the cloud assembly with its staged Lambda asset and distributions.

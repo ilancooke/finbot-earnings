@@ -149,7 +149,7 @@ Recheck OIDC customization if ownership or repository settings change.
 
 For subsequent source fixes, review and commit/push when authorized. Wait for
 successful push CI on that exact main commit.
-It must build the fiscal bundle, pass the target-container check and upload
+It must build the fiscal bundle, pass the native Linux/Python 3.13 target check and upload
 `earnings-release-<full SHA>`. Local dirty-source artifacts are review previews;
 `verify_release` intentionally refuses them for deployment.
 
@@ -159,16 +159,19 @@ It must build the fiscal bundle, pass the target-container check and upload
 .venv/bin/python -m compileall -q src tests infra scripts
 .venv/bin/python -m pytest
 .venv/bin/python -m build
-.venv/bin/python scripts/build_lambda.py --verify-target
+# Local macOS/other development hosts build without target verification:
+.venv/bin/python scripts/build_lambda.py
+# Hosted Linux x86_64/Python 3.13 CI adds --verify-target.
 JSII_RUNTIME_PACKAGE_CACHE=/tmp/finbot-earnings-jsii npm run synth
 .venv/bin/python -m scripts.release_manifest
 git diff --check
 ```
 
 The builder installs the fully pinned binary closure for Python 3.13 Linux x86_64.
-The target check uses `public.ecr.aws/lambda/python:3.13`, `--network none`, read-only
-mounts and asset-only imports, validates frozen config/pins and JPEG/PNG/GIF decoding.
-Record the container image digest when repeating checks. Changes to frozen
+The target check runs natively on Linux x86_64/Python 3.13 with isolated asset-only
+imports and a network guard. It validates the deployment config pin, dependency
+versions and JPEG/PNG/GIF decoding without Docker. Other local hosts can build the
+asset but must rely on CI for target verification. Changes to frozen
 extraction behavior require new attributable evaluation; dependency/platform work
 must preserve [parity](PRODUCTION_PARITY.md).
 

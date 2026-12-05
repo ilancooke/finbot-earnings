@@ -193,17 +193,13 @@ same 37 equivalent timestamp-spelling differences and all request maxima above.
 Linux mocked timings summed 18,690 ms preparation, 718 ms response handling and
 19,417 ms total under local amd64 emulation; these are not provider latency.
 
-Reproduce after `scripts/build_lambda.py --verify-target` from the package root:
+The container replay above is historical evidence. Current verification uses
+native Linux x86_64/Python 3.13 CI (`scripts/build_lambda.py --verify-target`),
+without Docker. To replay saved parity in the repo development environment:
 
 ```bash
-docker run --rm --platform linux/amd64 --network none --read-only --tmpfs /tmp \
-  --entrypoint python \
-  -v "$PWD/build/lambda:/asset:ro" \
-  -v "$PWD/scripts/verify_production_parity.py:/scripts/audit.py:ro" \
-  -v "$PWD/docs/parity/v6-reference.json:/evidence.json:ro" \
-  -v "$(cd ../../data/filing-evals/runs/20261023T145725Z-9ff8c84b && pwd):/baseline:ro" \
-  public.ecr.aws/lambda/python:3.13 -I -S -c \
-  'import sys,runpy; sys.dont_write_bytecode=True; sys.path.insert(0,"/asset"); sys.argv=["/scripts/audit.py","--run","/baseline","--evidence","/evidence.json"]; runpy.run_path("/scripts/audit.py",run_name="__main__")'
+.venv/bin/python scripts/verify_production_parity.py \
+  --run ../../data/filing-evals/runs/20261023T145725Z-9ff8c84b
 ```
 
 Asset preview SHA-256:

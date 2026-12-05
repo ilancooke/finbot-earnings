@@ -1,4 +1,4 @@
-"""Offline check executed inside the target Lambda container, with only asset imports."""
+"""Offline native Linux/Python 3.13 check, with only asset imports."""
 import io
 from pathlib import Path
 import sys
@@ -28,7 +28,7 @@ def main():
     for module in (boto3, html5lib, httpx, jsonschema, openai, pydantic_core, jiter, rpds, Image,
                    lambda_handler, fiscal_runtime):
         assert Path(module.__file__).resolve().is_relative_to(asset), module.__name__
-    assert digest(load_config()) == "e871d66c10ec2be3458efd113617e19b4e53726de68791c5053a4bb8cae15097"
+    assert digest(load_config()) == sys.argv[2], "Packaged config differs from the deployment config"
     for format in ("JPEG", "PNG", "GIF"):
         data = io.BytesIO()
         Image.new("RGB", (3, 2), "red").save(data, format=format)
