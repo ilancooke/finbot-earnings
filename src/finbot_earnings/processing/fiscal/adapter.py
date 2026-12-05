@@ -14,9 +14,11 @@ import httpx
 import openai
 
 from ..contracts import FilingReady, utc_text
-from .config import digest, load_config, local_schema, resource, transport_schema
+from .config import (attribution_schema, attribution_transport_schema, digest,
+                     load_config, local_schema, resource, transport_schema)
+from .attribution import source_context, validate_attribution, visual_evidence
 from .errors import ExtractionProblem, problem
-from .output import normalized_usage, parse_output, strict_json
+from .output import normalized_usage, parse_attributed_output, parse_output, strict_json
 from .prepare import check_request, prepare
 
 MAX_PROVIDER_ATTEMPTS = 3
@@ -90,12 +92,23 @@ class OpenAIFiscalExtractor:
         try:
             content, inventory, text_bytes, images = prepare(filing, source, config)
             receipt["documents"] = inventory
+            context = source_context(filing, inventory)
+            combined = context['combined']
+            texts = {item['artifact_id']: content[index * 2 + 2]['text']
+                     for index, item in enumerate(inventory) if 'text' in content[index * 2 + 2]}
+            if combined:
+                content.insert(1, dict(type='input_text', text='Issuer attribution context: ' + json.dumps(context)))
+            schema = attribution_schema() if combined else local_schema()
+            transport = attribution_transport_schema() if combined else transport_schema()
+            instructions = resource(config['prompt_version'] + '.txt').decode('utf-8')
+            if combined:
+                instructions += '\n\n' + resource('issuer-attribution-v1.txt').decode('utf-8')
             settings = config["request_settings"]
             parameters = dict(
                 model=config["model"],
-                instructions=resource("eps-v6.txt").decode("utf-8") + "\n\nRequired JSON schema:\n" + json.dumps(local_schema()),
+                instructions=instructions + "\n\nRequired JSON schema:\n" + json.dumps(schema),
                 input=[dict(role="user", content=content)],
-                text=dict(format=dict(type="json_schema", name="earnings_eps", strict=True, schema=transport_schema())),
+                text=dict(format=dict(type="json_schema", name="earnings_eps", strict=True, schema=transport)),
                 max_output_tokens=settings["max_output_tokens"], reasoning=dict(effort=settings["reasoning_effort"]),
                 store=settings["store"], truncation=settings["truncation"], service_tier=settings["service_tier"],
                 prompt_cache_options=settings["prompt_cache_options"],
@@ -128,7 +141,14 @@ class OpenAIFiscalExtractor:
                 raise problem("invalid_model_response", "response")
             receipt["usage"] = normalized_usage(native)
             receipt["usage_unknown"] = "inputTokens" not in receipt["usage"]
-            receipt["extraction"] = parse_output(native, config)
+            if combined:
+                attributed = parse_attributed_output(native, config)
+                receipt['attribution'] = attributed
+                receipt['extraction'] = validate_attribution(attributed, context, texts)
+                receipt['attribution_validation'] = dict(
+                    policy='issuer-evidence-v1', model_visual_artifact_ids=visual_evidence(attributed,context))
+            else:
+                receipt["extraction"] = parse_output(native, config)
             receipt["outcome"] = "extracted"
         except openai.APIError as error:
             failure = provider_problem(error)

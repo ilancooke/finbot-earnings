@@ -3,7 +3,7 @@
 from jsonschema import Draft202012Validator
 
 from ..contracts import json_text, json_value
-from .config import local_schema
+from .config import attribution_schema, local_schema
 from .errors import problem
 
 
@@ -34,7 +34,7 @@ def extraction_text(native):
     return blocks[0]["text"]
 
 
-def parse_output(native, config):
+def _bounded_output(native, config):
     text = extraction_text(native)
     if len(text.encode("utf-8")) > config["persistence_limits"]["max_extraction_bytes"]:
         raise problem("invalid_model_response", "response", bound="max_extraction_bytes",
@@ -43,6 +43,10 @@ def parse_output(native, config):
         labels = strict_json(text)
     except (ValueError, TypeError, UnicodeError, RecursionError):
         raise problem("invalid_model_response", "response") from None
+    return labels
+
+
+def validate_extraction(labels):
     validator = Draft202012Validator(local_schema())
     error = next(validator.iter_errors(labels), None)
     if error:
@@ -52,6 +56,21 @@ def parse_output(native, config):
             if type(row["fiscal_year"]) is not int or (row["fiscal_quarter"] is not None and type(row["fiscal_quarter"]) is not int):
                 raise problem("invalid_model_response", "response", path=[metric, index])
     return labels
+
+
+def parse_output(native, config):
+    return validate_extraction(_bounded_output(native, config))
+
+
+def parse_attributed_output(native, config):
+    result = _bounded_output(native, config)
+    error = next(Draft202012Validator(attribution_schema()).iter_errors(result), None)
+    if error:
+        raise problem('invalid_model_response', 'response', path=list(error.absolute_path))
+    if any(type(item['observation_index']) is not int for item in result['evidence']):
+        raise problem('invalid_model_response', 'response')
+    validate_extraction(result['extraction'])
+    return result
 
 
 def normalized_usage(native):

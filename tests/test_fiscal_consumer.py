@@ -53,6 +53,35 @@ def worker(repo, response=None, *, publisher=None, transport=None, source=None):
     return consumer, payload
 
 
+@pytest.mark.parametrize('ambiguous', [False, True])
+def test_combined_filing_automates_delivery_and_reviews_only_ambiguity(repo, ambiguous):
+    payload, bodies = fixture()
+    primary = payload['primary_artifact_id']
+    bodies[primary] = (b'<p>This combined Form 8-K is separately filed by Apple and Subsidiary.</p>'
+        b'<h1>Apple consolidated results</h1><p>Apple diluted EPS 1.23.</p>')
+    next(r for r in payload['artifacts'] if r['artifact_id'] == primary)['size_bytes'] = len(bodies[primary])
+    rehash(payload)
+    extraction = dict(reported_diluted_eps=[dict(value='1.23',currency='USD',period_type='quarterly',fiscal_year=2026,fiscal_quarter=3)],adjusted_diluted_eps=[])
+    evidence = [dict(metric='reported_diluted_eps',observation_index=0,artifact_id=primary,issuer_artifact_id=primary,basis_artifact_id=primary,issuer_name='Apple',
+        scope='consolidated_common_shares',basis='diluted',issuer_quote='Apple consolidated results',
+        value_quote='Apple diluted EPS 1.23.',basis_quote='Apple diluted EPS 1.23.')]
+    response = dict(issuer_cik=payload['cik'],status='ambiguous' if ambiguous else 'resolved',extraction=extraction,evidence=evidence)
+    consumer, _ = worker(repo, response=response, source=Documents(bodies))
+    result = consumer.process(payload)
+    assert result.outcome == ('review_required' if ambiguous else 'accepted') and result.acknowledge
+    assert len(consumer.calls) == 1
+    if ambiguous:
+        assert result.event_id is None and consumer.publisher.payloads == []
+        assert result.reasons[0]['code'] == 'issuer_attribution_unresolved'
+    else:
+        assert result.event_id and len(consumer.publisher.payloads) == 1
+        event = json.loads(consumer.publisher.payloads[0])
+        assert event['extraction'] == extraction and event['issuer']['cik'] == payload['cik']
+    reads = list(consumer.documents.reads)
+    assert consumer.process(payload) == result and consumer.documents.reads == reads
+    assert len(consumer.calls) == 1
+
+
 def test_end_to_end_duplicate_event_schema_decimal_refs_and_provenance(repo):
     consumer, payload = worker(repo)
     first = consumer.process(payload)

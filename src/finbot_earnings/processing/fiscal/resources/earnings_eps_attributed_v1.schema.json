@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "issuer_cik",
+    "status",
+    "extraction",
+    "evidence"
+  ],
+  "properties": {
+    "issuer_cik": {
+      "type": "string",
+      "pattern": "^[0-9]{10}$"
+    },
+    "status": {
+      "enum": [
+        "resolved",
+        "ambiguous"
+      ]
+    },
+    "extraction": {
+      "$ref": "#/$defs/extraction"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "observation_index",
+          "artifact_id",
+          "issuer_name",
+          "scope",
+          "basis",
+          "issuer_quote",
+          "value_quote",
+          "basis_quote",
+          "issuer_artifact_id",
+          "basis_artifact_id"
+        ],
+        "properties": {
+          "metric": {
+            "enum": [
+              "reported_diluted_eps",
+              "adjusted_diluted_eps"
+            ]
+          },
+          "observation_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "issuer_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "scope": {
+            "enum": [
+              "consolidated_common_shares"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "diluted"
+            ]
+          },
+          "issuer_quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "value_quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "basis_quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "issuer_artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "basis_artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency",
+        "period_type",
+        "fiscal_year",
+        "fiscal_quarter"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?[0-9]+\\.[0-9]+$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "period_type": {
+          "enum": [
+            "quarterly",
+            "annual"
+          ]
+        },
+        "fiscal_year": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999
+        },
+        "fiscal_quarter": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "period_type": {
+                "const": "quarterly"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fiscal_quarter": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "period_type": {
+                "const": "annual"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fiscal_quarter": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reported_diluted_eps",
+        "adjusted_diluted_eps"
+      ],
+      "properties": {
+        "reported_diluted_eps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        },
+        "adjusted_diluted_eps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        }
+      }
+    }
+  }
+}

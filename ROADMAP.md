@@ -1,12 +1,26 @@
 # finbot-earnings roadmap
 
-Updated 2026-10-26. **All migration decisions D01–D12 are approved. All six
-milestones are complete.** This document is the durable plan
-and checkpoint for separate agentic sessions. README describes implemented status; the approved
-decision register below governs the target. Design documents were reconciled
-in Milestone 1; Milestone 2 adds the frozen extractor; Milestone 3 integrates
-the fiscal consumer/storage/publication/CLI. Milestone 4 removes legacy paths. A decision approval is not a
-completed implementation milestone.
+## Pending automated issuer-attribution release — 2026-12-05
+
+- Filings: bounded co-registrant index normalization and explicit bare Exhibit 99
+  routing. No changes to canonical issuer identity or unrelated body/image links.
+- Earnings: combined reports process automatically in one request, using an
+  attributed envelope, exact source citations and optional independent target
+  reported-EPS fact checks. Source conflicts and actual ambiguity require review;
+  multiple registrants alone do not. Public event/normalized EPS shapes unchanged.
+- Notifications: compatible prompt v7/preparation v3 schema; delivery unchanged.
+- Current frozen config `eps-openai-luna-v7-v1`; deployment pin and implementation
+  inventory match. Historical v6 prompt and parity evidence remain preserved.
+- Validation: 234 earnings, 1,056 filings and 60 notification tests pass; nine
+  hosted image checks skipped locally. Compilation, package build, frozen wheel
+  inventory/config pin, dependency and diff checks pass. All eleven original HTML
+  source cases accept reviewed source-grounded example responses; this is validator
+  replay, not measured model quality. Source facts independently match parent EPS
+  in all seven periodic reports. Combined end-to-end mocked publication and image
+  provenance tests pass. One model request per filing; no additional OCR/model pass.
+- No live deployment, production retries, or paid model calls performed. Native
+  Linux Lambda verification remains in CI. Release order: notifications, earnings,
+  filings. Preserve existing unrelated workspace changes.
 
 ## Required end state
 

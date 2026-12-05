@@ -15,6 +15,32 @@ immutable `earnings.extracted` results. Low discovery-to-reporting latency is a
 priority. Discovery/acquisition belongs to `finbot-filings`; quality experiments
 and golden-data review belong to `finbot-filing-evals`.
 
+
+## Issuer attribution update (prepared locally)
+
+Current source freezes `eps-openai-luna-v7-v1`, prompt `eps-v7`, and preparation
+`filing-html-text-images-v3`. The model, fiscal response/event shapes, dependency
+pins and input bounds are unchanged. Its configuration digest is
+`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`.
+
+Combined reports are processed automatically for the target company in one
+Responses request. Source preparation supplies registrant identity and explicit
+unsegmented target-company reported EPS facts where supported. The model returns
+an internal attributed envelope with the target CIK and per-observation source
+citations. The adapter checks issuer names, exact source excerpts, diluted basis,
+unit scope and available target facts before publishing the unchanged EPS event.
+
+Multiple registrants alone do not require review. Actual ambiguity, mismatched
+issuer identity, ungrounded evidence, per-unit substitutions and source conflicts
+produce review outcomes. A missing adjusted diluted measure may be omitted while
+supported reported EPS proceeds automatically. Input-format and size safeguards
+remain unchanged. This is model-based interpretation with source checks, not a
+guarantee of semantic accuracy; see [attribution rules](docs/EXTRACTOR.md#issuer-attribution-admission).
+
+Deploy notifications compatibility first, earnings second, and the filings
+co-registrant/Exhibit 99 fixes third. Preserve cutoffs, queues and prior completed
+work. Validate a recovered genuine filing before expanding targeted retries.
+
 ## Implemented service
 
 | Area | Implemented now | Remaining work |
@@ -28,16 +54,11 @@ and golden-data review belong to `finbot-filing-evals`.
 
 **Source and deployed mapping both have consumption enabled.** Keep enabled consumption in subsequent normal updates.
 The worker has no Lambda reservation; its SQS source caps concurrency at two.
-The image-validation update prepares `eps-openai-luna-v6-v2` /
-`filing-html-text-images-v2` for release. It detects JPEG/PNG/GIF encoding from
-verified bytes even when SEC image filenames and MIME headers disagree, preserving
-all original source evidence. Model, prompt, response schemas, dependencies and bounds are
-unchanged. The deployment config pins the new digest; this source change has not
-been deployed. Release the notifications schema accepting preparation v1/v2 first,
-then earnings, then the filings producer fix. Recover existing terminal acquisition
-records separately. Offline verification passed 191 earnings tests and the saved
-50-filing request/response parity replay; all 22 captured failed images pass the
-repaired preparation path without model calls. See the [current checkpoint](ROADMAP.md#current-checkpoint).
+The earlier deployed image-validation update (`eps-openai-luna-v6-v2`, preparation
+v2) detects JPEG/PNG/GIF encoding from verified bytes despite incorrect filenames
+or MIME headers, preserving original evidence. Its saved 50-filing parity replay
+is historical v6 evidence. Current source adds the pending v7 attribution update
+described above; its prompt quality has not been measured with live inference.
 
 ## Start or resume a milestone
 
@@ -86,7 +107,7 @@ commits outcome plus event/publication intent atomically. The new contract is
 - New `earnings-work:v2`, `earnings-processing:v2` and `EPS2#` storage namespaces
   preserve legacy jobs/events without migration, merging or automatic republication.
 
-Frozen `eps-openai-luna-v6-v2` bounds: 16 HTML, 64 images, 16 MiB per HTML,
+Frozen `eps-openai-luna-v7-v1` bounds: 16 HTML, 64 images, 16 MiB per HTML,
 64 MiB total source, 2 MiB prepared text, 8 MiB/image, 48 MiB total images,
 16 million pixels/8,192 longest-side pixels per image, 96 MiB encoded request,
 900,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.

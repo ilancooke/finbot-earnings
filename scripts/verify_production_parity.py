@@ -88,6 +88,8 @@ def filing_ready(request, source):
 
 
 def verify(root, evidence):
+    require(load_config()['prompt_version'] == 'eps-v6',
+            'Historical v6 parity requires its original release checkout; current issuer-scoped instructions need a separate evaluation')
     count = verify_inventory(root, evidence["integrity_sha256"])
     manifest = read_json(root / "run.json")
     require(manifest["run_id"] == evidence["run_id"], "Run identity mismatch")

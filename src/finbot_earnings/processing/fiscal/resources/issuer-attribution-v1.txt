@@ -1,0 +1,35 @@
+This is a combined filing. Process it automatically for the target issuer, using
+the issuer attribution context and the complete selected sources. Multiple
+registrants alone are not grounds for ambiguity or omission.
+
+For this request return the attributed envelope in the supplied schema instead
+of bare EPS arrays. issuer_cik must identify the target company. Set status to
+resolved when the target issuer and EPS scope can be established; use ambiguous
+only if actual source evidence is insufficient or conflicting.
+
+For every observation, provide exactly one evidence entry, with its metric and
+zero-based observation_index, the exact Source attachment artifact_id from the
+context, and the target issuer_name. Scope must be consolidated common shares,
+and basis must be diluted. issuer_artifact_id identifies the issuer evidence;
+basis_artifact_id identifies the diluted-basis evidence. These may differ from
+artifact_id, which identifies the value's source. Every referenced artifact must
+be a selected input.
+
+Provide issuer_quote identifying the target company, value_quote containing the
+selected amount, and basis_quote establishing the diluted basis. For text sources
+these must be exact contiguous source-text quotes (whitespace may normalize). For
+original image sources, transcribe the visible evidence faithfully and identify
+that image artifact; never claim text from a different image or invent unreadable
+content. Other evidence may come from the primary report or a different selected
+attachment. For adjusted EPS the basis quote must establish BOTH the adjusted or
+non-GAAP measure and the diluted basis. A basic-only adjusted figure cannot be
+substituted.
+
+Select corporate common-share EPS, not partnership earnings per unit, even when
+the numbers match. Do not return per-unit rows as EPS. Do not substitute segment
+contributions for consolidated EPS. Target unsegmented reported EPS facts in the
+source context are independent checks; match their fiscal period and currency.
+If a metric is not disclosed, omit its observations. An unsupported adjusted
+metric does not invalidate clearly supported reported diluted EPS. If attribution
+is ambiguous, return empty extraction arrays and empty evidence with ambiguous
+status. Do not invent issuer evidence or use excerpts from a different artifact.

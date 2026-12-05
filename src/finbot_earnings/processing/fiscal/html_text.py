@@ -12,12 +12,14 @@ _DROP_CONTENT = frozenset({
 })
 
 
-def _document_body(raw: bytes):
+def _document_body(raw: bytes, *, inspect=None):
     parser = html5lib.HTMLParser(namespaceHTMLElements=False)
     root = parser.parse(raw, default_encoding="utf-8")
     # Added admission safeguard: preserve evals' detected encoding, but reject
     # undecodable bytes rather than allowing silent replacement characters.
     parser.tokenizer.stream.charEncoding[0].codec_info.decode(raw, "strict")
+    if inspect is not None:
+        inspect(root)
 
     def clean(parent):
         for child in list(parent):
@@ -43,8 +45,8 @@ def _document_body(raw: bytes):
     return root.find("body")
 
 
-def plain_text_preview(raw: bytes) -> str:
-    body = _document_body(raw)
+def plain_text_preview(raw: bytes, *, inspect=None) -> str:
+    body = _document_body(raw, inspect=inspect)
     parts: list[str] = []
     blocks = {"p", "div", "tr", "br", "hr", "section", "li", "pre", "h1", "h2", "h3", "h4"}
 

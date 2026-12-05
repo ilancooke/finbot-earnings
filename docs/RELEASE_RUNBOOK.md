@@ -1,5 +1,15 @@
 # Reviewed release and initial activation
 
+Pending issuer-attribution release: deploy notifications compatibility for prompt
+`eps-v7` / preparation `filing-html-text-images-v3`, then earnings config
+`eps-openai-luna-v7-v1` (`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`), then the filings parser/Exhibit 99 fixes.
+Preserve consumption state and cutoffs. No recovery is authorized by deployment
+alone: preview current terminal work before a separate targeted retry. Combined filings should be acquired and processed automatically for the target
+company. Inspect source-evidence validation and normalized EPS before further
+retries; only actual attribution ambiguity/conflict should produce review.
+The v6 parity evidence below is historical; current prompt quality is unmeasured.
+
+
 Milestone 6 is **complete**, updated 2026-10-26. Recovery/import, protected disabled
 deployment and protected activation Deploy **40411219737** succeeded. Source and
 deployed queue mapping have consumption enabled. Credential access, confirmed alarm
@@ -11,7 +21,7 @@ ordinary releases preserve the enabled state.
 usage/cost/timings, backlog and provider limits. All commands run from this package.
 Keep provider credential values out of commands, chat, Git and release evidence.
 
-## Image-validation release (prepared 2026-12-05; not deployed)
+## Historical image-validation release (v6-v2)
 
 Release order: notifications with preparation v1/v2 schema support, earnings with
 `eps-openai-luna-v6-v2`, then the compatible filings acquisition validator. Preserve

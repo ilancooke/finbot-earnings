@@ -7,7 +7,7 @@ not publish events, claim work, load `.env`, fetch web resources or write files.
 
 ## API and receipt
 
-`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v6-v2`
+`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v7-v1`
 configuration. It checks packaged implementation hashes, prompt/schema hashes,
 compiled transport schema and installed dependency versions before use. Resources
 live in `src/finbot_earnings/processing/fiscal/resources/` and ship in the wheel.
@@ -26,7 +26,7 @@ automatically replay prior results or clear upstream terminal checkpoints.
 `make_client(api_key, http_client=None)` requires explicit credential injection.
 `OpenAIFiscalExtractor(client).extract(filing, source, run_id="initial", attempt=1)`
 takes a validated `FilingReady` and a bounded `DocumentSource.read(ref, max_bytes=...)`
-implementation. It validates the complete manifest, loads every selected member,
+implementation. For admitted snapshots it validates the complete manifest, loads every selected member,
 and sends one Responses request. Source reads must enforce their bound themselves;
 the extractor independently checks each returned size against the manifest.
 
@@ -60,6 +60,61 @@ Diagnostics never copy SDK error messages/bodies, headers or credentials. Techni
 source failures use safe artifact-specific codes. Provider timeouts, connectivity,
 408/409/429 and 5xx are transient; access/request/billing/quota-configuration
 failures are terminal. `insufficient_quota` is terminal even with HTTP 429.
+
+## Issuer attribution admission
+
+Current source uses `eps-v7`, `filing-html-text-images-v3`, and
+`openai-luna-fiscal-v2`. Multiple registrants are supported automatically.
+Before hidden inline-XBRL metadata is removed, preparation collects registrant
+CIKs/names, commission file numbers and a maximum 24,000-character visible cover.
+A primary-report CIK mismatch or malformed identity remains an input review.
+Combined-source signals select an attributed model response; they never cause a
+blanket review hold. Complete selected sources and original images remain intact.
+
+Combined reports still use one Responses call, with the same model, timeout,
+output-token limit and retry budget. A versioned internal attributed envelope
+contains target issuer CIK, resolved/ambiguous status, normalized fiscal EPS, and
+one source-evidence entry per observation. Evidence identifies the source artifact,
+issuer, consolidated common-share scope, diluted basis and exact issuer/value/basis
+quotes, with explicit artifact IDs for issuer, value and basis evidence. The schema lives in `earnings_eps_attributed_v1.schema.json`; instructions
+in `issuer-attribution-v1.txt`; both are included in the frozen config digest.
+Transport compilation retains the supported quarterly/annual union. It follows
+[Structured Outputs requirements](https://developers.openai.com/api/docs/guides/structured-outputs)
+for required fields, closed objects and supported schema constructs.
+
+The adapter verifies citation membership against the exact prepared attachment
+text (normalizing whitespace and invisible formatting), issuer aliases, value
+presence, unit scope and explicit diluted basis. Adjusted evidence must establish
+both adjusted/non-GAAP and diluted basis; basic-only adjusted EPS is rejected.
+When supported source facts exist, reported EPS must also match the target's
+explicit unsegmented `us-gaap:EarningsPerShareDiluted` fact by value, currency and
+fiscal period. Legal-entity/segment dimensions are excluded: an SPG partnership
+fact is not a corporate fact even with the same context entity CIK and EPS value.
+No EPS is calculated from net income, shares, basic EPS or adjustments.
+
+Image evidence stays automated through the existing vision input. The model
+transcribes visible evidence and names the exact selected image; issuer and basis
+evidence may reference different selected attachments. The adapter verifies image
+membership and preserves original bytes/hashes. Image transcriptions are explicitly
+recorded in `attribution_validation.model_visual_artifact_ids`; they are model-read
+visual evidence, not independently OCR-verified text. No extra model/OCR call is
+introduced. Unreadable or conflicting visual evidence can still be ambiguous.
+
+Supported tagged checks use unscaled decimal facts, explicit currency-per-share
+units, unsegmented target CIK contexts, fiscal focus metadata and matching report
+end dates/durations. This is optional validation evidence, not an XBRL acquisition
+prerequisite or a replacement extraction engine. Other layouts use quoted source
+evidence and model interpretation. Scope/basis/period interpretation remains
+fallible; citations alone do not prove every semantic relationship. No paid
+quality run has established new model accuracy.
+
+A resolved supported response is normalized to the existing fiscal EPS shape,
+accepted and published automatically. The raw attributed response and validation
+evidence remain in the saved receipt; downstream event fields are unchanged.
+Ambiguous status, conflicting source facts, missing/invented evidence or wrong
+issuer/unit/basis produce non-retryable `review_required` after that call. Invalid
+JSON/schema remains terminal invalid model output. Duplicate delivery reuses the
+saved result; no additional inference or event publication.
 
 ## Frozen bounds and unsupported inputs
 
@@ -115,13 +170,14 @@ drop a selected PDF or oversized image. Operator CLI syntax is in OFFLINE_PROCES
 Source: evals commit `d105712812a3daaf0d958c0b9b180f41ca4703ce`, saved v6 run
 `20261023T145725Z-9ff8c84b`. `implementation.json` records byte hashes of reference
 `direct.py`, `bedrock.py`, `contracts.py`, `review/viewer.py` and every port module.
-Prompt and local schema are byte-exact copies, with hashes recorded in CONTRACTS.
+Historical v6 prompt and the local schema are byte-exact reference copies.
+Current v7 adds issuer/scope instructions; the schema remains unchanged.
 Transport compilation preserves the tested quarterly/annual union. HTML text keeps
 the reference table separators, inline text, removed subtrees and image-alt
 placeholders. Images follow the complete manifest's canonical artifact-ID order;
 no natural filename sort or primary-document-first reorder is introduced.
 
-The request retains model `gpt-6-luna`, v6 instructions plus local schema,
+The request retains model `gpt-6-luna`, uses v7 instructions plus local schema,
 strict `earnings_eps` transport format, medium reasoning, 4,096 output tokens,
 high-detail original images, `store=false`, `truncation=disabled`, default service
 tier and implicit 30-minute prompt cache. Six synthetic preparation fixtures were
@@ -175,7 +231,7 @@ permanent failure handling. This is software verification, not a paid quality ru
 Read-only inspection of the saved 50 input packages found maxima of five HTML
 documents, 34 images, 5,312,094 source bytes, 5,300,624 bytes in one HTML file,
 521,300 prepared text bytes, 456,017 bytes in one image, 1,440,075 image pixels and
-1,365 pixels on the longest side. All 50 were prepared by this port and passed
+1,365 pixels on the longest side. Under historical v6 preparation, all 50 were prepared by this port and passed
 the frozen input bounds; original file hashes were checked. See ROADMAP's
 Milestone 2 completion record for request/token maxima and HON details. No labels,
 predictions, scores or shared files were changed. Milestone 5 completed the broader

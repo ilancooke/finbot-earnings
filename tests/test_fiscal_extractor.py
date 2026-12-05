@@ -78,7 +78,7 @@ def test_real_sdk_exact_settings_complete_order_images_and_receipt():
         assert value["store"] is False and value["truncation"] == "disabled"
         assert value["service_tier"] == "default"
         assert value["prompt_cache_options"] == {"mode": "implicit", "ttl": "30m"}
-        assert value["instructions"] == resource("eps-v6.txt").decode() + "\n\nRequired JSON schema:\n" + json.dumps(local_schema())
+        assert value["instructions"] == resource(load_config()["prompt_version"] + ".txt").decode() + "\n\nRequired JSON schema:\n" + json.dumps(local_schema())
         assert value["text"]["format"] == dict(type="json_schema", name="earnings_eps", strict=True, schema=transport_schema())
         content = value["input"][0]["content"]
         context = json.loads(content[0]["text"].removeprefix("Filing context: "))
@@ -425,7 +425,7 @@ def test_missing_usage_is_unknown(usage):
 
 def test_frozen_port_resources_and_schema_identity():
     config = load_config()
-    assert config["prompt_sha256"] == "54158e06ec22a876acb0272bc1674bdd5dbf0f5a489eb7d9c8c3e65fdaf40237"
+    assert config["prompt_sha256"] == "f9fa51c42c6e6eeff782a5e46eb2ee3204ef24b3df8c5ae64bb5d45c938993b9"
     assert config["response_schema_sha256"] == "658af83969c4712a81c7a523fb79c0f56a2e9255a71b3ced3ed9441f3f312d94"
     assert local_schema() == json.loads(Path("docs/contracts/earnings_eps_fiscal_v2.schema.json").read_text())
     assert config["transport_schema_sha256"] == digest(transport_schema())

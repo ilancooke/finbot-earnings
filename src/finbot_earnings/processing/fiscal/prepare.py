@@ -9,6 +9,7 @@ import warnings
 from PIL import Image
 
 from ..errors import TechnicalFailure
+from .attribution import check_attribution
 from .errors import ExtractionProblem, problem
 from .html_text import plain_text_preview
 
@@ -122,10 +123,15 @@ def prepare(filing, source, config):
         blocks.append(dict(type="input_text", text="Source attachment: " + ref.filename))
         if kind == "html":
             try:
-                text = plain_text_preview(raw) or "[No readable text in this attachment]"
+                identities = []
+                text = plain_text_preview(raw, inspect=lambda root: identities.append(check_attribution(
+                    root, filing.cik, ref, primary=ref.artifact_id == filing.primary_artifact_id))) or "[No readable text in this attachment]"
             except (UnicodeError, ValueError, LookupError, RecursionError):
                 raise problem("unsupported_document_encoding", "preparation", outcome="review_required",
                               artifact_id=ref.artifact_id, filename=ref.filename) from None
+            identity = identities[0]
+            if identity['signals'] or identity['observed_ciks'] or identity['reported_eps']:
+                inventory[-1]['source_identity'] = identity
             text_bytes += len(text.encode("utf-8"))
             check_bound("max_text_bytes", text_bytes, limits, members=filing.artifacts)
             blocks.append(dict(type="input_text", text=text))

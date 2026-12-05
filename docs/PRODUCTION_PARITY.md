@@ -1,5 +1,12 @@
 # Production port parity — Milestone 5
 
+**Historical v6 evidence.** Current source uses v7 issuer-scoped instructions and
+uses source-validated attributed output for combined filings. The results below do not establish
+request parity or extraction accuracy for v7. Run the historical verifier from
+its original v6 checkout; it deliberately refuses v7. Current release validation
+uses offline admission, consumer and schema tests; no paid quality run has occurred.
+
+
 Revalidated offline 2026-12-05 for `eps-openai-luna-v6-v2`, config digest
 `ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
 The complete 353-file inventory passed; all 50 requests matched the saved canonical
