@@ -42,13 +42,14 @@ the secret. CDK scopes runtime permission to that exact secret ARN; secure popul
 | `EARNINGS_OPENAI_SECRET_ARN` | Complete dedicated Secrets Manager secret ARN |
 | `EARNINGS_OUTPUT_QUEUE_URL` | Operator output peeking only; optional for worker |
 
-Prepared source config `eps-openai-luna-v7-v1` digest:
-`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`.
-Preparation v3 routes combined reports through automatic attributed extraction
-and source validation. Deploy
-notification compatibility for prompt v7/preparation v3 before this release.
-The v1 deployment remains historical evidence; release the v2 code and matching
-environment pin together through the reviewed workflow.
+Prepared source config `eps-openai-luna-v7-v2` digest:
+`25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`.
+Preparation v4 retains combined-report evidence for audit without a financial
+source-evidence publication gate. Deploy notifications preparation-v4
+compatibility first, then the matching earnings code and digest pin through the
+reviewed workflow. Preserve enabled consumption, existing resources and saved
+work. This local update has not been deployed. Earlier release records remain
+historical evidence.
 The fiscal path does not interpret legacy `EARNINGS_EXTRACTION_CONFIG` as its
 configuration. CDK now supplies the digest and dedicated secret ARN. The direct smoke verifies provider access; user-reported model limits and
 activation readiness are recorded in RELEASE_EVIDENCE.

@@ -1,6 +1,33 @@
 # finbot-earnings roadmap
 
-## Pending automated issuer-attribution release — 2026-12-05
+## Pending audit-only financial evidence release — 2026-12-06
+
+- Implemented locally in earnings and notifications; not committed or deployed.
+- Earnings keeps the existing combined-report model request, attributed envelope,
+  source context, prompts/schema, model, limits and retry budget. Saved quotes,
+  optional source facts and exact native responses remain available for audits.
+- Admission now checks explicit model resolved status/CIK only, alongside existing
+  primary-source identity, input integrity, schemas and result consistency.
+  Removed financial quote/name/value/basis/unit/reference/tagged-fact gates.
+  Receipts record `issuer-identity-v1`, `financial_evidence_checked: false`.
+- New config `eps-openai-luna-v7-v2`, preparation `filing-html-text-images-v4`,
+  adapter `openai-luna-fiscal-v3`; digest
+  `25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`.
+- Notifications accepts preparation v4 plus all historical supported versions;
+  source topic/event validation, filtering, formatting and delivery are unchanged.
+- Checks: 269 earnings and 62 notification tests pass; compilation, package builds,
+  dependency checks and diff checks pass. Four saved CEG/NEE response envelopes
+  replay on synthetic sources through both SQLite and mocked DynamoDB with one
+  mocked request, exact audit retention, event publication and duplicate reuse.
+  This is policy regression evidence, not a model accuracy measurement.
+- Next: review/commit each repo; deploy notifications compatibility before earnings,
+  preserving enabled consumption, preferences/cutoff and history. No filings
+  release needed. Native Linux/Python 3.13 Lambda verification remains in CI.
+  Then inspect and explicitly reprocess the four original review targets listed
+  in RELEASE_RUNBOOK, one command at a time. Local checks perform no paid model
+  calls, AWS mutations, production reprocessing or live email sends.
+
+## Historical automated issuer-attribution release preparation — 2026-12-05
 
 - Filings: bounded co-registrant index normalization and explicit bare Exhibit 99
   routing. No changes to canonical issuer identity or unrelated body/image links.
@@ -68,6 +95,21 @@ Suggested new-session instruction:
 > append a handoff record, then stop before the next milestone.
 
 ## Current checkpoint
+
+- Date: 2026-12-06. Audit-only financial evidence implementation is complete
+  locally; release/recovery are pending. Follow the pending release section above
+  and RELEASE_RUNBOOK. All original launch milestones remain complete.
+- User reported that acknowledgment of 33 recovered upstream failure reports
+  cleared the SQS alarms. Four CEG/NEE earnings reviews remain unchanged in AWS.
+- Uncommitted earnings files: README/ROADMAP; AWS_RUNTIME, CONTRACTS, EXTRACTOR,
+  RELEASE_RUNBOOK and V0_DECISIONS; event-schema provenance enum; deployment
+  digest pin; fiscal adapter/attribution/config and frozen configuration/inventory;
+  issuer-attribution/consumer tests and saved-response fixture. Notifications has
+  README, consumer schema and compatibility/delivery tests. No filings edits.
+- Historical v7-v1 source-evidence gates remain documented as historical behavior;
+  saved production records are neither modified nor automatically replayed.
+
+### Historical image-validation checkpoint — 2026-12-05
 
 - Date: 2026-12-05. Post-launch image-validation code is committed/pushed; earnings
   deployment awaits successful CI. Notification v1/v2 compatibility was deployed
@@ -1634,3 +1676,23 @@ their consequences, and distinguish them from implementation progress.
 | D12a | Is a separate staging stack required, and when is consumption disabled? | **Approved 2026-10-25: production-only initial rollout, with a one-time disabled stage.** Use the existing production stack, deploy initially with consumption disabled, complete controlled live verification, then enable consumption. A separate staging stack is not required for launch. Routine updates preserve the configured consumption state and must not automatically disable/re-enable processing on every change. Once activated, keep the enabled setting in subsequent release configurations. Pausing is a deliberate operational action for a change that needs it, not a mandatory release stage. Verify OIDC roles, protected environment, upstream contract, provider access, dedicated secret, inspection queue and confirmed alarm email before first activation. |
 | D12b | What release review and approval workflow should the next session follow? | **Approved 2026-10-25.** Successful CI builds the exact release artifact; the manually dispatched Deploy workflow verifies it and shows the infrastructure diff; GitHub's protected production environment requires approval before deployment. The agent prepares implementation, checks and concrete release evidence before seeking approval. First deployment and first activation follow D12a's explicit initial rollout steps. Ordinary updates use one normal release preserving consumption state, without a disable/enable cycle or redundant chat confirmation for already authorized actions. This approves the release policy, not an unreviewed deployment of unfinished code. |
 
+
+## Completion record — 2026-12-06 audit-only financial evidence
+
+- Approved direction: retain model evidence for later audits; remove financial
+  evidence publication gates and rely on the evaluation package for accuracy.
+- Implemented the narrow gate change without changing the model request/prompt
+  or adding calls. Explicit unresolved/wrong issuer still reviews. Schema-valid
+  missing, mismatched or financially questionable evidence does not block EPS.
+- Exit checks: 269 earnings tests and 62 notification tests; both compile/build
+  and dependency checks. Eight saved-envelope publication regressions cover four
+  cases across SQLite and mocked DynamoDB. Negative tests retain identity/schema/
+  consistency gates; evidence/native bytes and duplicate reuse are verified.
+- Artifacts: package distributions under `/private/tmp/finbot-earnings-audit-only-dist`
+  and `/private/tmp/finbot-notifications-audit-only-dist`. Source config inventory,
+  digest and deployment pin are synchronized. CI owns native Lambda verification.
+- Status: local implementation complete, awaiting user commit/push and reviewed
+  deployment. No cloud mutation, provider call or production replay performed.
+- Resume: notifications commit/CI/deploy first; earnings commit/CI/reviewed deploy
+  second; inspect one review and explicitly reprocess, verify event/email, then
+  recover only the remaining three. Preserve all original records.

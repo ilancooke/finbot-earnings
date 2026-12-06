@@ -7,7 +7,7 @@ not publish events, claim work, load `.env`, fetch web resources or write files.
 
 ## API and receipt
 
-`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v7-v1`
+`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v7-v2`
 configuration. It checks packaged implementation hashes, prompt/schema hashes,
 compiled transport schema and installed dependency versions before use. Resources
 live in `src/finbot_earnings/processing/fiscal/resources/` and ship in the wheel.
@@ -61,60 +61,53 @@ source failures use safe artifact-specific codes. Provider timeouts, connectivit
 408/409/429 and 5xx are transient; access/request/billing/quota-configuration
 failures are terminal. `insufficient_quota` is terminal even with HTTP 429.
 
-## Issuer attribution admission
+## Issuer identity admission and audit-only evidence
 
-Current source uses `eps-v7`, `filing-html-text-images-v3`, and
-`openai-luna-fiscal-v2`. Multiple registrants are supported automatically.
-Before hidden inline-XBRL metadata is removed, preparation collects registrant
-CIKs/names, commission file numbers and a maximum 24,000-character visible cover.
-A primary-report CIK mismatch or malformed identity remains an input review.
-Combined-source signals select an attributed model response; they never cause a
-blanket review hold. Complete selected sources and original images remain intact.
+Current source uses `eps-v7`, `filing-html-text-images-v4`, and
+`openai-luna-fiscal-v3`, frozen as `eps-openai-luna-v7-v2`. Preparation and model
+requests are unchanged from v7-v1: before hidden inline-XBRL metadata is removed,
+preparation collects registrant identity, bounded visible cover signals and
+supported unsegmented target-company tagged EPS facts. These facts remain model
+context and audit metadata; they are not independent publication checks.
+Primary-report CIK conflicts or malformed identity remain input review outcomes.
+Multiple registrants alone never cause review.
 
-Combined reports still use one Responses call, with the same model, timeout,
-output-token limit and retry budget. A versioned internal attributed envelope
-contains target issuer CIK, resolved/ambiguous status, normalized fiscal EPS, and
-one source-evidence entry per observation. Evidence identifies the source artifact,
-issuer, consolidated common-share scope, diluted basis and exact issuer/value/basis
-quotes, with explicit artifact IDs for issuer, value and basis evidence. The schema lives in `earnings_eps_attributed_v1.schema.json`; instructions
-in `issuer-attribution-v1.txt`; both are included in the frozen config digest.
-Transport compilation retains the supported quarterly/annual union. It follows
-[Structured Outputs requirements](https://developers.openai.com/api/docs/guides/structured-outputs)
-for required fields, closed objects and supported schema constructs.
+Combined-source signals still select the `issuer-eps-attribution-v1` envelope,
+using the unchanged `issuer-attribution-v1.txt` instructions and response schema.
+The model returns issuer CIK, resolved/ambiguous status, fiscal EPS and supporting
+issuer/value/basis quotes. Original selected images and the complete source set
+remain in the one Responses request. Ordinary single-issuer filings retain the
+existing bare fiscal EPS response. No extra model or OCR call is added.
 
-The adapter verifies citation membership against the exact prepared attachment
-text (normalizing whitespace and invisible formatting), issuer aliases, value
-presence, unit scope and explicit diluted basis. Adjusted evidence must establish
-both adjusted/non-GAAP and diluted basis; basic-only adjusted EPS is rejected.
-When supported source facts exist, reported EPS must also match the target's
-explicit unsegmented `us-gaap:EarningsPerShareDiluted` fact by value, currency and
-fiscal period. Legal-entity/segment dimensions are excluded: an SPG partnership
-fact is not a corporate fact even with the same context entity CIK and EPS value.
-No EPS is calculated from net income, shares, basic EPS or adjustments.
+After schema parsing the adapter saves the attributed envelope verbatim in
+`receipt.attribution`. `receipt.attribution_validation` identifies policy
+`issuer-identity-v1` with `financial_evidence_checked: false`. Admission checks
+only resolved issuer status and an exact target CIK match. `review_required`
+with `issuer_attribution_unresolved` or `attribution_issuer_mismatch` remains
+non-retryable. Invalid response structure remains `invalid_model_response`.
 
-Image evidence stays automated through the existing vision input. The model
-transcribes visible evidence and names the exact selected image; issuer and basis
-evidence may reference different selected attachments. The adapter verifies image
-membership and preserves original bytes/hashes. Image transcriptions are explicitly
-recorded in `attribution_validation.model_visual_artifact_ids`; they are model-read
-visual evidence, not independently OCR-verified text. No extra model/OCR call is
-introduced. Unreadable or conflicting visual evidence can still be ambiguous.
+The adapter does not match quotes against source text, verify quoted names or
+numbers, inspect adjusted/diluted/basic/per-unit wording, check evidence coverage
+or artifact references, or compare returned EPS against tagged source facts.
+Schema-valid missing evidence, invented/unmatched quotes and unsupported
+financial interpretations therefore do not block publication. Structural schema
+requirements still apply to evidence entries, including integer observation
+indexes. Evidence and references are model claims, not independently verified
+citations; image transcriptions have no independent OCR verification.
 
-Supported tagged checks use unscaled decimal facts, explicit currency-per-share
-units, unsegmented target CIK contexts, fiscal focus metadata and matching report
-end dates/durations. This is optional validation evidence, not an XBRL acquisition
-prerequisite or a replacement extraction engine. Other layouts use quoted source
-evidence and model interpretation. Scope/basis/period interpretation remains
-fallible; citations alone do not prove every semantic relationship. No paid
-quality run has established new model accuracy.
+The saved exact native response bytes, decoded response, attributed envelope,
+source inventory/hashes and optional tagged facts support later audits. The
+former `issuer-evidence-v1` receipt policy and
+`attribution_validation.model_visual_artifact_ids` belong to historical v7-v1
+records. Existing receipts are not rewritten or relabelled.
 
-A resolved supported response is normalized to the existing fiscal EPS shape,
-accepted and published automatically. The raw attributed response and validation
-evidence remain in the saved receipt; downstream event fields are unchanged.
-Ambiguous status, conflicting source facts, missing/invented evidence or wrong
-issuer/unit/basis produce non-retryable `review_required` after that call. Invalid
-JSON/schema remains terminal invalid model output. Duplicate delivery reuses the
-saved result; no additional inference or event publication.
+`FiscalConsumer` continues enforcing unique observations and one fiscal period,
+then persists and publishes the unchanged fiscal EPS/event shapes. Empty arrays
+complete without an event. Financial accuracy is evaluated in
+`finbot-filing-evals`; neither schema acceptance nor saved citations establishes
+correctness. The four saved production response envelopes are regression inputs,
+not golden financial labels. Their automated replay uses synthetic source bytes
+and mocked HTTP, with no provider requests or live AWS writes.
 
 ## Frozen bounds and unsupported inputs
 

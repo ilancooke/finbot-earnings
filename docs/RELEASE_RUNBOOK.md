@@ -7,15 +7,41 @@ branch, push event, CI workflow path, completed status and successful conclusion
 No eligible run is an error; it never falls back to another commit or skips the
 existing artifact/assembly checks and production approval.
 
-Pending issuer-attribution release: deploy notifications compatibility for prompt
-`eps-v7` / preparation `filing-html-text-images-v3`, then earnings config
-`eps-openai-luna-v7-v1` (`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`), then the filings parser/Exhibit 99 fixes.
-Preserve consumption state and cutoffs. No recovery is authorized by deployment
-alone: preview current terminal work before a separate targeted retry. Combined filings should be acquired and processed automatically for the target
-company. Inspect source-evidence validation and normalized EPS before further
-retries; only actual attribution ambiguity/conflict should produce review.
-The v6 parity evidence below is historical; current prompt quality is unmeasured.
+## Pending audit-only evidence release — 2026-12-06
 
+Deploy notifications compatibility for prompt `eps-v7` / preparation
+`filing-html-text-images-v4` first, then earnings configuration
+`eps-openai-luna-v7-v2` (`25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`).
+No filings deployment, new AWS resources, subscription change or cutoff change
+is needed. Preserve enabled consumption, delivery limits and all saved history.
+Review the exact CI artifact, configuration pin and infrastructure diff through
+the normal protected release workflow. Local implementation does not deploy.
+
+The model request and supporting evidence remain unchanged. Receipts now record
+`issuer-identity-v1` with `financial_evidence_checked: false`. Input/source CIK
+checks, explicit model issuer ambiguity/CIK conflicts, schemas and consistency
+remain blockers; financial evidence is audit-only. Accuracy evaluation belongs to
+`finbot-filing-evals`, separate from the offline admission regression checks.
+
+After deployment, completed reviews require explicit fresh `earnings-ops reprocess`
+runs using the new configuration; `retry` is not a fresh extraction. Target only:
+
+| Ticker | Filing | Original work suffix (`earnings-work:v2:` prefix) |
+| --- | --- | --- |
+| CEG | `0001868275-26-000119` | `d7dd35ceed818d6ece23c315421ef9dab20f7b26898f6f6e0e3a089aefcb7fe5` |
+| NEE | `0000753308-26-000077` | `772460dabc1131eacc9c78c21ae2c75e80bc3c04982bfc2640e8c472b367eacb` |
+| CEG | `0001868275-26-000116` | `d438f5010cadff5723eaab30449655de3bd467758f9d25e45cea279135722b62` |
+| NEE | `0000753308-26-000081` | `13cc8f2c857520f74a253981b45ce0c7c95e76ef074107283d6ae90422ea54f4` |
+
+Give the operator one command at a time. First inspect a target under the deployed
+configuration, then use a unique non-initial run ID for its fresh processing.
+Each target normally requires one paid model request and can publish a new event
+and email. Validate saved evidence, audit-only receipt policy, event and delivery
+before expanding to the remaining three. Do not reopen unrelated reviews,
+reset attempt budgets, replay accepted filings, overwrite original receipts or
+purge queues. No recovery has been performed as part of this local change.
+
+## Historical launch release
 
 Milestone 6 is **complete**, updated 2026-10-26. Recovery/import, protected disabled
 deployment and protected activation Deploy **40411219737** succeeded. Source and

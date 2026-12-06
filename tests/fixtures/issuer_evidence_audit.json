@@ -1,0 +1,253 @@
+{
+  "description": "Parsed attributed responses saved from the four production reviews on 2026-12-05. Regression inputs, not independently verified financial labels. Source documents and operational manifests are not bundled.",
+  "cases": [
+    {
+      "filing_id": "0001868275-26-000119",
+      "cik": "0001868275",
+      "ticker": "CEG",
+      "company_name": "Constellation Energy Corp",
+      "form_type": "10-Q",
+      "source_work_id": "earnings-work:v2:d7dd35ceed818d6ece23c315421ef9dab20f7b26898f6f6e0e3a089aefcb7fe5",
+      "previous_reasons": [
+        {
+          "code": "unverified_adjusted_diluted_basis",
+          "metric": "adjusted_diluted_eps",
+          "observation_index": 0,
+          "stage": "attribution"
+        }
+      ],
+      "attribution": {
+        "evidence": [
+          {
+            "artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "basis_quote": "Diluted | $ | 5.19",
+            "issuer_artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "issuer_name": "CONSTELLATION ENERGY CORPORATION",
+            "issuer_quote": "Constellation Energy Corporation and Subsidiary Companies",
+            "metric": "reported_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "Earnings per average common share | Basic | $ | 5.19 | $ | 2.98 | $ | 11.06 | $ | 6.02 | Diluted | $ | 5.19 | $ | 2.97 | $ | 11.06 | $ | 6.02"
+          },
+          {
+            "artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "basis_quote": "Earnings per share amount is based on average diluted common shares outstanding of 354 million and 313 million for the three months ended September 30, 2026 and 2025, respectively",
+            "issuer_artifact_id": "0001868275-26-000119/ceg-20260930.htm",
+            "issuer_name": "CONSTELLATION ENERGY CORPORATION",
+            "issuer_quote": "Constellation Energy Corporation",
+            "metric": "adjusted_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "Adjusted (non-GAAP) Operating Earnings | $ | 1,792 | $ | 5.06 | $ | 952 | $ | 3.04"
+          }
+        ],
+        "extraction": {
+          "adjusted_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "5.06"
+            }
+          ],
+          "reported_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "5.19"
+            }
+          ]
+        },
+        "issuer_cik": "0001868275",
+        "status": "resolved"
+      }
+    },
+    {
+      "filing_id": "0000753308-26-000077",
+      "cik": "0000753308",
+      "ticker": "NEE",
+      "company_name": "NEXTERA ENERGY INC",
+      "form_type": "8-K",
+      "source_work_id": "earnings-work:v2:772460dabc1131eacc9c78c21ae2c75e80bc3c04982bfc2640e8c472b367eacb",
+      "previous_reasons": [
+        {
+          "artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+          "code": "ungrounded_attribution_evidence",
+          "stage": "attribution"
+        }
+      ],
+      "attribution": {
+        "evidence": [
+          {
+            "artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "basis_quote": "Earnings (Loss) Per Share Attributable to NextEra Energy, Inc. (assuming dilution) | $ | 0.77 | $ | 0.71 | $ | 0.80 | $ | 2.28",
+            "issuer_artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "issuer_name": "NextEra Energy, Inc.",
+            "issuer_quote": "NextEra Energy, Inc. (NYSE: NEE) today reported 2026 third-quarter net income attributable to NextEra Energy on a GAAP basis",
+            "metric": "reported_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "NextEra Energy, Inc. (NYSE: NEE) today reported 2026 third-quarter net income attributable to NextEra Energy on a GAAP basis of $4.775 billion, or $2.28 per share"
+          },
+          {
+            "artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "basis_quote": "Earnings (Loss) Per Share Attributable to NextEra Energy, Inc. (assuming dilution) | $ | 0.77 | $ | 0.71 | $ | 0.80 | $ | 2.28 | Adjustments – Pretax:(b) | | Net losses (gains) associated with non-qualifying hedges | — | (0.18) | (1.25) | (1.43) | Change in unrealized losses (gains) on equity securities held in NEER's nuclear decommissioning funds and OTTI – net | — | 0.02 | — | 0.02 | XPLR Infrastructure, LP investment gains – net | — | — | — | — | Merger-related expenses | — | — | 0.01 | 0.01 | Less related income tax expense (benefit)(c) | — | 0.04 | 0.32 | 0.36 | Adjusted Earnings (Loss) Per Share | $ | 0.77 | $ | 0.59 | $ | (0.12) | $ | 1.24 | Weighted-average shares outstanding (assuming dilution) | 2,098",
+            "issuer_artifact_id": "0000753308-26-000077/neeq32026exhibit99.htm",
+            "issuer_name": "NextEra Energy, Inc.",
+            "issuer_quote": "NextEra Energy, Inc. (NYSE: NEE) today reported 2026 third-quarter net income attributable to NextEra Energy on a GAAP basis",
+            "metric": "adjusted_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "On an adjusted basis, NextEra Energy's 2026 third-quarter earnings were $2.592 billion, or $1.24 per share"
+          }
+        ],
+        "extraction": {
+          "adjusted_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "1.24"
+            }
+          ],
+          "reported_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "2.28"
+            }
+          ]
+        },
+        "issuer_cik": "0000753308",
+        "status": "resolved"
+      }
+    },
+    {
+      "filing_id": "0001868275-26-000116",
+      "cik": "0001868275",
+      "ticker": "CEG",
+      "company_name": "Constellation Energy Corp",
+      "form_type": "8-K",
+      "source_work_id": "earnings-work:v2:d438f5010cadff5723eaab30449655de3bd467758f9d25e45cea279135722b62",
+      "previous_reasons": [
+        {
+          "artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+          "code": "ungrounded_attribution_evidence",
+          "stage": "attribution"
+        }
+      ],
+      "attribution": {
+        "evidence": [
+          {
+            "artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "basis_quote": "Earnings per share amount is based on average diluted common shares outstanding of 354 million and 313 million for the three months ended September 30, 2026 and 2025, respectively.",
+            "issuer_artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "issuer_name": "Constellation Energy Corporation",
+            "issuer_quote": "Constellation Energy Corporation (Nasdaq: CEG) today reported its financial results for the third quarter of 2026.",
+            "metric": "reported_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "GAAP Net Income (Loss) Attributable to Common Shareholders | $ | 1,835 | $ | 5.19"
+          },
+          {
+            "artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "basis_quote": "Adjusted (non-GAAP) Operating Earnings | $ | 1,792 | $ | 5.06 | _______ (a)Amounts may not sum due to rounding. Earnings per share amount is based on average diluted common shares outstanding of 354 million and 313 million for the three months ended September 30, 2026 and 2025, respectively.",
+            "issuer_artifact_id": "0001868275-26-000116/ceg-20261109991.htm",
+            "issuer_name": "Constellation Energy Corporation",
+            "issuer_quote": "Constellation Energy Corporation (Nasdaq: CEG) today reported its financial results for the third quarter of 2026.",
+            "metric": "adjusted_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "Adjusted (non-GAAP) Operating Earnings | $ | 1,792 | $ | 5.06"
+          }
+        ],
+        "extraction": {
+          "adjusted_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "5.06"
+            }
+          ],
+          "reported_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "5.19"
+            }
+          ]
+        },
+        "issuer_cik": "0001868275",
+        "status": "resolved"
+      }
+    },
+    {
+      "filing_id": "0000753308-26-000081",
+      "cik": "0000753308",
+      "ticker": "NEE",
+      "company_name": "NEXTERA ENERGY INC",
+      "form_type": "10-Q",
+      "source_work_id": "earnings-work:v2:13cc8f2c857520f74a253981b45ce0c7c95e76ef074107283d6ae90422ea54f4",
+      "previous_reasons": [
+        {
+          "artifact_id": "0000753308-26-000081/nee-20260930.htm",
+          "code": "ungrounded_attribution_evidence",
+          "stage": "attribution"
+        }
+      ],
+      "attribution": {
+        "evidence": [
+          {
+            "artifact_id": "0000753308-26-000081/nee-20260930.htm",
+            "basis": "diluted",
+            "basis_artifact_id": "0000753308-26-000081/nee-20260930.htm",
+            "basis_quote": "Assuming dilution",
+            "issuer_artifact_id": "0000753308-26-000081/nee-20260930.htm",
+            "issuer_name": "NEXTERA ENERGY, INC.",
+            "issuer_quote": "NEXTERA ENERGY, INC.\nCONDENSED CONSOLIDATED STATEMENTS OF INCOME",
+            "metric": "reported_diluted_eps",
+            "observation_index": 0,
+            "scope": "consolidated_common_shares",
+            "value_quote": "Three Months Ended September 30, | Nine Months Ended September 30, |\n2026 | 2025 | 2026 | 2025 |\nEarnings per share attributable to NEE: |\nAssuming dilution | $ | 2.28 | $ | 1.18 | $ | 4.82 | $ | 2.57 |"
+          }
+        ],
+        "extraction": {
+          "adjusted_diluted_eps": [],
+          "reported_diluted_eps": [
+            {
+              "currency": "USD",
+              "fiscal_quarter": 3,
+              "fiscal_year": 2026,
+              "period_type": "quarterly",
+              "value": "2.28"
+            }
+          ]
+        },
+        "issuer_cik": "0000753308",
+        "status": "resolved"
+      }
+    }
+  ]
+}

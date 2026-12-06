@@ -15,16 +15,28 @@ approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented
 | Normalized EPS | `earnings_eps.fiscal.v2`, unchanged fiscal schema |
 | Combined model response | `issuer-eps-attribution-v1`, source evidence plus normalized fiscal EPS |
 | Prompt | `eps-v7`, issuer/consolidated/diluted scope; v6 retained historically |
-| Preparation | `filing-html-text-images-v3`, byte-verified rasters and automatic issuer-attribution/source validation |
+| Preparation | `filing-html-text-images-v4`, byte-verified rasters, issuer identity checks and audit-only financial evidence |
 | OpenAI transport schema | `openai-fiscal-v2-union-v1`, tested conditional-to-union compilation |
 | Acceptance policy | `fiscal-eps-acceptance-v1` |
 | Output | `earnings.extracted` / `1.0`, new event family |
 | Work/record namespaces | `earnings-work:v2` / `earnings-processing:v2` |
-| Configuration version | `eps-openai-luna-v7-v1`, frozen automatic issuer-attribution update (2026-12-05) |
+| Configuration version | `eps-openai-luna-v7-v2`, audit-only financial evidence update (2026-12-06) |
 
 The isolated port implements preparation/transport with [hashes, pins and bounds](EXTRACTOR.md).
 Milestone 3 integrates that boundary with version-2 storage, transactional
 status partitions and CLI; see OFFLINE_PROCESSING. No target version aliases a legacy record.
+
+## Audit-only evidence decision — 2026-12-06
+
+The user approved retaining supporting evidence and the existing model request
+while removing financial source-evidence publication gates. Keep primary source
+CIK identity admission, explicit model issuer ambiguity/CIK mismatch, input
+integrity, response schemas and single-period/unique-observation acceptance.
+Quotes, financial wording, evidence references and optional tagged EPS facts are
+retained for audits without validating their financial meaning. Accuracy belongs
+to `finbot-filing-evals`. There is no additional verification model call, automatic
+historical replay or change to the public earnings event. See EXTRACTOR.md for
+the exact receipt policy and the distinction from historical v7-v1 behavior.
 
 ## One extraction call
 

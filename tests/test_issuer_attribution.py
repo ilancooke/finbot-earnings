@@ -1,4 +1,4 @@
-"""Source-identity admission over actual SDK transport; no inference or network."""
+"""Identity gates and audit-only financial evidence over mocked SDK transport."""
 import json
 
 import httpx
@@ -152,32 +152,66 @@ def test_combined_report_extracts_parent_eps_automatically_with_source_evidence(
 
 
 @pytest.mark.parametrize('case,code', [
-    ('ambiguous','issuer_attribution_unresolved'),('wrong_issuer','attribution_issuer_mismatch'),
-    ('invented_quote','ungrounded_attribution_evidence'),('wrong_value','ungrounded_eps_value'),
-    ('subsidiary','reported_eps_source_conflict'),('partnership','attribution_unit_mismatch'),
-    ('missing_evidence','missing_attribution_evidence'),('basic_adjusted','unverified_adjusted_diluted_basis'),
+    ('ambiguous', 'issuer_attribution_unresolved'),
+    ('wrong_issuer', 'attribution_issuer_mismatch'),
 ])
-def test_actual_ambiguity_or_conflicting_evidence_requires_review_after_one_call(case,code):
-    value=envelope()
-    e=value['evidence'][0]
-    if case=='ambiguous':value['status']='ambiguous'
-    if case=='wrong_issuer':value['issuer_cik']='9999999999'
-    if case=='invented_quote':e['issuer_quote']='Invented Parent Corporation statement'
-    if case=='wrong_value':value['extraction']['reported_diluted_eps'][0]['value']='9.99'
-    if case=='subsidiary':
-        value['extraction']['reported_diluted_eps'][0]['value']='0.77';e['value_quote']='Subsidiary diluted EPS 0.77.'
-    if case=='partnership':
-        value['extraction']['reported_diluted_eps'][0]['value']='0.88';e['value_quote']='Partnership diluted earnings per unit 0.88.'
-    if case=='missing_evidence':value['evidence']=[]
-    if case=='basic_adjusted':
-        adjusted=envelope('2.60',metric='adjusted_diluted_eps')
-        adjusted['evidence'][0].update(value_quote='Basic adjusted EPS 2.60.',basis_quote='Adjusted diluted EPS 2.50.')
-        value['extraction']['adjusted_diluted_eps']=adjusted['extraction']['adjusted_diluted_eps']
+def test_explicit_unresolved_or_wrong_issuer_still_requires_review(case, code):
+    value = envelope()
+    if case == 'ambiguous':
+        value['status'] = 'ambiguous'
+    else:
+        value['issuer_cik'] = '9999999999'
+    result, calls = run(combined_source(), response=value)
+    assert result['outcome'] == 'review_required' and len(calls) == 1
+    assert result['reasons'][0]['code'] == code
+    assert result['extraction'] is None and result['attribution'] == value
+    assert result['attribution_validation']['financial_evidence_checked'] is False
+
+
+@pytest.mark.parametrize('case', [
+    'invented_quote', 'wrong_value', 'tagged_conflict', 'partnership',
+    'missing_evidence', 'basic_adjusted', 'wrong_name', 'missing_reported',
+    'unknown_artifact', 'duplicate_evidence', 'unmatched_evidence_index',
+])
+def test_financial_evidence_is_preserved_without_blocking_schema_valid_eps(case):
+    # Deliberately questionable outputs must pass admission, not financial evals.
+    value = envelope()
+    e = value['evidence'][0]
+    if case == 'invented_quote':
+        e['issuer_quote'] = 'Invented Parent Corporation statement'
+    elif case == 'wrong_value':
+        value['extraction']['reported_diluted_eps'][0]['value'] = '9.99'
+    elif case == 'tagged_conflict':
+        value['extraction']['reported_diluted_eps'][0]['value'] = '0.77'
+        e['value_quote'] = 'Subsidiary diluted EPS 0.77.'
+    elif case == 'partnership':
+        e['value_quote'] = 'Partnership diluted earnings per unit 2.28.'
+    elif case == 'missing_evidence':
+        value['evidence'] = []
+    elif case == 'basic_adjusted':
+        adjusted = envelope('2.60', metric='adjusted_diluted_eps')
+        adjusted['evidence'][0].update(value_quote='Basic adjusted EPS 2.60.',
+                                      basis_quote='Adjusted diluted EPS 2.50.')
+        value['extraction']['adjusted_diluted_eps'] = adjusted['extraction']['adjusted_diluted_eps']
         value['evidence'].extend(adjusted['evidence'])
-    result,calls=run(combined_source(),response=value)
-    assert result['outcome']=='review_required' and len(calls)==1
-    assert result['reasons'][0]['code']==code
-    assert result['extraction'] is None and result['attribution']==value
+    elif case == 'wrong_name':
+        e['issuer_name'] = 'Subsidiary'
+    elif case == 'missing_reported':
+        value['extraction']['reported_diluted_eps'] = []
+        value['evidence'] = []
+    elif case == 'unknown_artifact':
+        e['artifact_id'] = 'not-a-selected-artifact'
+    elif case == 'duplicate_evidence':
+        value['evidence'].append(dict(e))
+    elif case == 'unmatched_evidence_index':
+        e['observation_index'] = 99
+    result, calls = run(combined_source(), response=value)
+    assert result['outcome'] == 'extracted' and len(calls) == 1
+    assert result['extraction'] == value['extraction']
+    assert result['attribution'] == value
+    assert result['response']['output'][0]['content'][0]['text'] == json.dumps(value)
+    assert result['attribution_validation'] == dict(
+        policy='issuer-identity-v1', financial_evidence_checked=False)
 
 
 def test_adjusted_eps_with_explicit_diluted_basis_is_automated_without_xbrl():
@@ -185,15 +219,6 @@ def test_adjusted_eps_with_explicit_diluted_basis_is_automated_without_xbrl():
     value['evidence'][0].update(value_quote='Adjusted diluted EPS 2.50.',basis_quote='Adjusted diluted EPS 2.50.')
     result,calls=run(combined_source(tagged=False),response=value)
     assert result['outcome']=='extracted' and len(calls)==1
-
-
-def test_matching_partnership_value_does_not_validate_a_per_unit_observation():
-    value=envelope()
-    value['evidence'][0]['value_quote']='Partnership diluted earnings per unit 2.28.'
-    source=combined_source().replace(b'per unit 0.88.',b'per unit 2.28.')
-    result,calls=run(source,response=value)
-    assert len(calls)==1 and result['outcome']=='review_required'
-    assert result['reasons'][0]['code']=='attribution_unit_mismatch'
 
 
 @pytest.mark.parametrize('index', [0.0, True, -1])
@@ -217,10 +242,12 @@ def test_selected_original_image_evidence_keeps_single_call_and_visual_provenanc
     value['evidence'][0].update(artifact_id=image_id,value_quote='Parent Corporation diluted EPS 2.28')
     result,calls=run(combined_source(tagged=False),response=value,image=raw)
     assert result['outcome']=='extracted' and len(calls)==1
-    assert result['attribution_validation']['model_visual_artifact_ids']==[image_id]
+    assert result['attribution']['evidence'][0]['artifact_id'] == image_id
+    assert result['attribution_validation']['financial_evidence_checked'] is False
     block=next(b for b in calls[0]['input'][0]['content'] if b['type']=='input_image')
     assert b64decode(block['image_url'].split(',',1)[1])==raw
     value['evidence'][0]['artifact_id']='not-a-selected-image'
     rejected,calls=run(combined_source(tagged=False),response=value,image=raw)
-    assert rejected['outcome']=='review_required' and len(calls)==1
-    assert rejected['reasons'][0]['code']=='ungrounded_attribution_evidence'
+    assert rejected['outcome']=='extracted' and len(calls)==1
+    assert rejected['attribution']['evidence'][0]['artifact_id'] == 'not-a-selected-image'
+    assert rejected['attribution_validation']['financial_evidence_checked'] is False

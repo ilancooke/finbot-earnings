@@ -82,6 +82,68 @@ def test_combined_filing_automates_delivery_and_reviews_only_ambiguity(repo, amb
     assert len(consumer.calls) == 1
 
 
+AUDIT_CASES = json.loads(Path('tests/fixtures/issuer_evidence_audit.json').read_text())['cases']
+
+
+@pytest.mark.parametrize('case', AUDIT_CASES, ids=lambda case: case['filing_id'])
+def test_saved_ceg_nee_responses_publish_with_unchecked_evidence_retained(repo, case):
+    # Replay the saved model envelope on synthetic source bytes. This tests the
+    # new admission/persistence policy, not source fidelity or model accuracy.
+    payload, bodies = fixture()
+    payload.update(cik=case['cik'], ticker=case['ticker'], company_name=case['company_name'],
+                   form_type=case['form_type'])
+    primary = payload['primary_artifact_id']
+    bodies[primary] = (f'<p>This combined report covers multiple registrants.</p>'
+                       f'<ix:nonnumeric name="dei:EntityCentralIndexKey">{case["cik"]}</ix:nonnumeric>').encode()
+    next(a for a in payload['artifacts'] if a['artifact_id'] == primary)['size_bytes'] = len(bodies[primary])
+    rehash(payload)
+    response = deepcopy(case['attribution'])
+    consumer, _ = worker(repo, response=response, source=Documents(bodies))
+    result = consumer.process(payload)
+    assert result.outcome == 'accepted' and result.acknowledge
+    assert len(consumer.calls) == len(consumer.publisher.payloads) == 1
+    event = json.loads(consumer.publisher.payloads[0])
+    assert event == repo.event(result.event_id)
+    assert event['extraction'] == response['extraction']
+    assert event['processing']['preparation_version'] == 'filing-html-text-images-v4'
+    schema = json.loads(Path('docs/contracts/earnings_extracted_v1.schema.json').read_text())
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(event)
+    receipt = repo.get_job(result.work_id)['attempts'][0]['receipt']
+    assert receipt['attribution'] == response
+    assert json.loads(b64decode(receipt['response_body_base64'])) == native(response)
+    assert receipt['attribution_validation'] == dict(
+        policy='issuer-identity-v1', financial_evidence_checked=False)
+    assert consumer.process(payload) == result
+    assert len(consumer.calls) == len(consumer.publisher.payloads) == 1
+
+
+@pytest.mark.parametrize('case,expected', [
+    ('empty', 'no_eps_extracted'), ('duplicate', 'review_required'),
+    ('period', 'review_required'), ('invalid', 'processing_failed'),
+])
+def test_combined_audit_path_preserves_schema_and_consistency_gates(repo, case, expected):
+    payload, bodies = fixture()
+    primary = payload['primary_artifact_id']
+    bodies[primary] = b'<p>This combined report covers Apple and Subsidiary.</p>'
+    next(a for a in payload['artifacts'] if a['artifact_id'] == primary)['size_bytes'] = len(bodies[primary])
+    rehash(payload)
+    extraction = labels()
+    if case == 'empty':
+        extraction = dict(reported_diluted_eps=[], adjusted_diluted_eps=[])
+    elif case == 'duplicate':
+        extraction['reported_diluted_eps'] *= 2
+    elif case == 'period':
+        extraction['adjusted_diluted_eps'] = [{**extraction['reported_diluted_eps'][0], 'fiscal_quarter': 4}]
+    else:
+        extraction['reported_diluted_eps'][0]['fiscal_year'] = True
+    response = dict(issuer_cik=payload['cik'], status='resolved', extraction=extraction, evidence=[])
+    consumer, _ = worker(repo, response=response, source=Documents(bodies))
+    result = consumer.process(payload)
+    assert result.outcome == expected and not consumer.publisher.payloads
+    assert len(consumer.calls) == 1
+    assert repo.get_job(result.work_id)['attempts'][0]['receipt']['response'] == native(response)
+
+
 def test_end_to_end_duplicate_event_schema_decimal_refs_and_provenance(repo):
     consumer, payload = worker(repo)
     first = consumer.process(payload)

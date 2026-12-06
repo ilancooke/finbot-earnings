@@ -16,36 +16,43 @@ priority. Discovery/acquisition belongs to `finbot-filings`; quality experiments
 and golden-data review belong to `finbot-filing-evals`.
 
 
-## Issuer attribution update (prepared locally)
+## Audit-only evidence update (prepared locally)
 
-Current source freezes `eps-openai-luna-v7-v1`, prompt `eps-v7`, and preparation
-`filing-html-text-images-v3`. The model, fiscal response/event shapes, dependency
-pins and input bounds are unchanged. Its configuration digest is
-`b7c29f57b4f519777f5db77eaa44164aa5ffb182fddc564b425a3a8dc99cc2ea`.
+Current source freezes `eps-openai-luna-v7-v2`, prompt `eps-v7`, and preparation
+`filing-html-text-images-v4`. Its configuration digest is
+`25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`. This update is not deployed.
 
-Combined reports are processed automatically for the target company in one
-Responses request. Source preparation supplies registrant identity and explicit
-unsegmented target-company reported EPS facts where supported. The model returns
-an internal attributed envelope with the target CIK and per-observation source
-citations. The adapter checks issuer names, exact source excerpts, diluted basis,
-unit scope and available target facts before publishing the unchanged EPS event.
+Combined reports retain the existing one-request attributed model response with
+issuer identity, fiscal EPS and supporting quotes. The exact response, parsed
+attributed envelope, source inventory and optional tagged facts remain available
+for audits. `attribution_validation` records policy `issuer-identity-v1` and
+`financial_evidence_checked: false`; supporting evidence is a model explanation,
+not verified financial evidence.
 
-Multiple registrants alone do not require review. Actual ambiguity, mismatched
-issuer identity, ungrounded evidence, per-unit substitutions and source conflicts
-produce review outcomes. A missing adjusted diluted measure may be omitted while
-supported reported EPS proceeds automatically. Input-format and size safeguards
-remain unchanged. This is model-based interpretation with source checks, not a
-guarantee of semantic accuracy; see [attribution rules](docs/EXTRACTOR.md#issuer-attribution-admission).
+Publication no longer depends on quote matching, issuer names inside quotes,
+financial keywords, evidence-to-source references or tagged-EPS agreement.
+Primary-source CIK conflicts/malformed identity, the model's explicit unresolved
+issuer status and returned CIK conflicts still stop processing. File integrity,
+formats/bounds, response schemas, unique observations and single-period
+consistency remain enforced. Schema-valid missing or questionable evidence is
+retained without a financial publication gate. Empty EPS still produces no event.
 
-Deploy notifications compatibility first, earnings second, and the filings
-co-registrant/Exhibit 99 fixes third. Preserve cutoffs, queues and prior completed
-work. Validate a recovered genuine filing before expanding targeted retries.
+Financial interpretation belongs to the model; accuracy evaluation belongs to
+`finbot-filing-evals`. Offline replay of the four saved CEG/NEE response envelopes
+checks admission, persistence, publication and duplicate reuse on synthetic
+inputs. It is not a financial accuracy assessment or a fresh inference run.
+
+Deploy notifications compatibility for preparation v4 first, then earnings.
+No filings release is needed. Preserve consumption state, cutoffs, existing work,
+receipts and events. Completed review outcomes need an explicit fresh reprocess;
+this release does not automatically reopen them. See the
+[release runbook](docs/RELEASE_RUNBOOK.md) for the four recovery targets.
 
 ## Implemented service
 
 | Area | Implemented now | Remaining work |
 | --- | --- | --- |
-| Filing processing | `FiscalConsumer`: frozen direct OpenAI `gpt-6-luna` v6 extractor, schema/business acceptance, complete snapshot provenance; 50-case offline port parity and live queue processing verified | Monitor traffic, latency and provider usage |
+| Filing processing | `FiscalConsumer`: frozen direct OpenAI `gpt-6-luna` extractor, schema/business acceptance, complete snapshot provenance; 50-case offline port parity and live queue processing verified | Monitor traffic, latency and provider usage |
 | Output | `earnings.extracted` / `1.0`, immutable per snapshot/config/run, EPS arrays directly in event; actual inspection SQS receipt verified | Consumers deduplicate by event ID |
 | Storage/recovery | SQLite and DynamoDB version-2 adapters, bounded receipt chunks, status queries, fenced writes, durable attempts, identical saved-payload recovery | Live smoke outcome/event inspected; preserve history on updates |
 | AWS source wiring | Enabled SQS Lambda handler builds fiscal consumer; lazy dedicated Secrets Manager credential access | Preserve enabled consumption in normal releases |
@@ -57,8 +64,8 @@ The worker has no Lambda reservation; its SQS source caps concurrency at two.
 The earlier deployed image-validation update (`eps-openai-luna-v6-v2`, preparation
 v2) detects JPEG/PNG/GIF encoding from verified bytes despite incorrect filenames
 or MIME headers, preserving original evidence. Its saved 50-filing parity replay
-is historical v6 evidence. Current source adds the pending v7 attribution update
-described above; its prompt quality has not been measured with live inference.
+is historical v6 evidence. Current source adds the pending audit-only evidence policy described above;
+financial accuracy for this configuration remains unmeasured.
 
 ## Start or resume a milestone
 
@@ -107,7 +114,7 @@ commits outcome plus event/publication intent atomically. The new contract is
 - New `earnings-work:v2`, `earnings-processing:v2` and `EPS2#` storage namespaces
   preserve legacy jobs/events without migration, merging or automatic republication.
 
-Frozen `eps-openai-luna-v7-v1` bounds: 16 HTML, 64 images, 16 MiB per HTML,
+Frozen `eps-openai-luna-v7-v2` bounds: 16 HTML, 64 images, 16 MiB per HTML,
 64 MiB total source, 2 MiB prepared text, 8 MiB/image, 48 MiB total images,
 16 million pixels/8,192 longest-side pixels per image, 96 MiB encoded request,
 900,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.

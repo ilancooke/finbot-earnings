@@ -1,7 +1,7 @@
-"""Automatic issuer attribution from source identity, citations and tagged facts.
+"""Issuer identity admission and source context for model extraction and audits.
 
-Combined reports use evidence-backed model output. Multiple registrants alone
-are normal input; only unresolved attribution or conflicting evidence is held.
+Combined reports retain model evidence and optional tagged facts for later audits.
+Financial source evidence is not a publication gate; accuracy belongs to evals.
 """
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime
@@ -200,80 +200,15 @@ def source_context(filing, inventory):
                     for item in inventory})
 
 
-def _normalized(value):
-    return ' '.join(re.sub(r'[\u200b\u2060\ufeff\u00ad]', '', value).split())
+def validate_issuer(result, expected_cik):
+    """Admit schema-valid model output by explicit issuer status and CIK only.
 
-
-def validate_attribution(result, context, texts):
-    """Ground each observation in selected source text and available target facts.
-
-    Citations and model-selected scope remain fallible semantic evidence; tagged
-    target facts add independent checks where supplied. No blanket combined hold.
+    Evidence is retained verbatim by the adapter for audits. Quotes, financial
+    wording, referenced artifacts and tagged EPS facts are not verified here.
+    Structural EPS and cross-observation consistency checks remain separate.
     """
-    def reject(code, **details):
-        raise problem(code, 'attribution', outcome='review_required', **details)
     if result['status'] != 'resolved':
-        reject('issuer_attribution_unresolved')
-    if result['issuer_cik'] != context['issuer_cik']:
-        reject('attribution_issuer_mismatch')
-    aliases = {name_key(name) for name in context['issuer_names']} - {''}
-    others = {name_key(name) for doc in context['documents'] for name in doc['other_names']} - aliases - {''}
-    extraction = result['extraction']
-    expected = {(metric, index) for metric, rows in extraction.items() for index in range(len(rows))}
-    evidence = {}
-    for item in result['evidence']:
-        key = (item['metric'], item['observation_index'])
-        if key in evidence or key not in expected:
-            reject('invalid_attribution_evidence')
-        evidence[key] = item
-    if set(evidence) != expected:
-        reject('missing_attribution_evidence')
-    facts = [fact for doc in context['documents'] for fact in doc['reported_eps']]
-    if facts and not extraction['reported_diluted_eps']:
-        reject('missing_target_reported_eps')
-    for key, item in evidence.items():
-        metric, index = key
-        row = extraction[metric][index]
-        if name_key(item['issuer_name']) not in aliases:
-            reject('attribution_issuer_mismatch', metric=metric, observation_index=index)
-        for field, artifact_field in (('issuer_quote','issuer_artifact_id'),
-                                      ('value_quote','artifact_id'),('basis_quote','basis_artifact_id')):
-            artifact_id = item[artifact_field]
-            source = context['artifacts'].get(artifact_id)
-            if source is None:
-                reject('ungrounded_attribution_evidence', artifact_id=artifact_id)
-            if source['kind'] == 'text' and _normalized(item[field]) not in _normalized(texts.get(artifact_id,'')):
-                reject('ungrounded_attribution_evidence', artifact_id=artifact_id)
-            # Image evidence is model-read visual content, not independently OCR
-            # verified text. The exact selected image and its hash remain saved.
-        if not any(alias in name_key(item['issuer_quote']) for alias in aliases):
-            reject('ungrounded_issuer_identity', artifact_id=item['artifact_id'])
-        if any(other in name_key(item['issuer_quote']) for other in others):
-            reject('ambiguous_issuer_evidence', artifact_id=item['artifact_id'])
-        numbers = re.findall(r'(?<![\w.])\(?[-+]?(?:[0-9][0-9,]*(?:\.[0-9]+)?|\.[0-9]+)\)?', item['value_quote'])
-        values = {(-abs(Decimal(value[1:-1].replace(',', ''))) if value.startswith('(') and value.endswith(')')
-                   else Decimal(value.replace(',', '').replace(')', ''))) for value in numbers}
-        if Decimal(row['value']) not in values:
-            reject('ungrounded_eps_value', metric=metric, observation_index=index)
-        if re.search(r'\bper\s+(?:common\s+)?unit\b', item['value_quote'] + ' ' + item['basis_quote'], re.I):
-            reject('attribution_unit_mismatch', metric=metric, observation_index=index)
-        basis = item['basis_quote']
-        if not re.search(r'\bdilut(?:ed|ion)\b', basis, re.I):
-            reject('unverified_diluted_basis', metric=metric, observation_index=index)
-        if metric == 'adjusted_diluted_eps' and (
-                not re.search(r'adjusted|non[ -]?gaap|excluding', basis, re.I)
-                or re.search(r'\bbasic\b', item['value_quote'], re.I) and not re.search(r'\bdiluted\b', item['value_quote'], re.I)):
-            reject('unverified_adjusted_diluted_basis', metric=metric, observation_index=index)
-        # Compare by fiscal identity and currency, not just numerical equality.
-        if metric == 'reported_diluted_eps' and any(doc['has_tagged_reported_eps'] for doc in context['documents']):
-            matches = [fact for fact in facts if all(fact[field] == row[field] for field in
-                       ('currency', 'period_type', 'fiscal_year', 'fiscal_quarter'))]
-            if not any(Decimal(fact['value']) == Decimal(row['value']) for fact in matches):
-                reject('reported_eps_source_conflict', metric=metric, observation_index=index)
-    return extraction
-
-
-def visual_evidence(result, context):
-    return sorted({item[field] for item in result['evidence']
-                   for field in ('artifact_id','issuer_artifact_id','basis_artifact_id')
-                   if context['artifacts'][item[field]]['kind'] == 'image'})
+        raise problem('issuer_attribution_unresolved', 'attribution', outcome='review_required')
+    if result['issuer_cik'] != expected_cik:
+        raise problem('attribution_issuer_mismatch', 'attribution', outcome='review_required')
+    return result['extraction']

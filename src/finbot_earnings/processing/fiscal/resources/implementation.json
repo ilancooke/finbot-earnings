@@ -3,9 +3,9 @@
   "source_commit": "d105712812a3daaf0d958c0b9b180f41ca4703ce",
   "files": {
     "__init__.py": "2fe4b123587471d44fa5cc59c1956860aecc652c6732088fa9035fc5a156acf3",
-    "adapter.py": "79a304a740197fcfc4f228e44c244deeaafa3e2cbb0db97616b21b2d56fc1598",
-    "attribution.py": "af06178c995544aa6fa744e7d3923fb0dfd77eed286100cb42020e6557216ec4",
-    "config.py": "2175836cd359947160ec956b63e0ab24dd60047f605c9277266fe1962d0e5245",
+    "adapter.py": "85e50cc99183848acb1edd02963f76527beb77d9a4a0d084da1600287a67f5a1",
+    "attribution.py": "5f278ff249563544485599ca3ea756be785423f9e428252b1679d16ae778eaf1",
+    "config.py": "d64e1982b04a2a4b5e1b8092df70cfa445925a2feaa2ba3f8fb8b9810eed4834",
     "errors.py": "f2c984e90d88ed5032e97291b8391270f847210e87bb7b90d2fe408c6a4da28a",
     "html_text.py": "315a916636301e1021cdac976759305d7f4bfb863772e71118b89697af5293e7",
     "output.py": "54761a48c0358141d79074be8f6bbf56b12d8b337b19b2f619b88e229449d54a",
@@ -17,5 +17,5 @@
     "evaluation/contracts.py": "8af68f42844809a85cd528fdb2480aebb1aa1daa87cebd0c5709fc733e19f30d",
     "review/viewer.py": "42c0cf3347b04072d5160dbc4f17d582845c5d8e3555c7aa9e62cc6107d45ab1"
   },
-  "production_revision": "automated-issuer-attribution-v1"
+  "production_revision": "issuer-evidence-audit-only-v1"
 }

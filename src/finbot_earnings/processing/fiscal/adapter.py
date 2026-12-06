@@ -16,7 +16,7 @@ import openai
 from ..contracts import FilingReady, utc_text
 from .config import (attribution_schema, attribution_transport_schema, digest,
                      load_config, local_schema, resource, transport_schema)
-from .attribution import source_context, validate_attribution, visual_evidence
+from .attribution import source_context, validate_issuer
 from .errors import ExtractionProblem, problem
 from .output import normalized_usage, parse_attributed_output, parse_output, strict_json
 from .prepare import check_request, prepare
@@ -94,8 +94,6 @@ class OpenAIFiscalExtractor:
             receipt["documents"] = inventory
             context = source_context(filing, inventory)
             combined = context['combined']
-            texts = {item['artifact_id']: content[index * 2 + 2]['text']
-                     for index, item in enumerate(inventory) if 'text' in content[index * 2 + 2]}
             if combined:
                 content.insert(1, dict(type='input_text', text='Issuer attribution context: ' + json.dumps(context)))
             schema = attribution_schema() if combined else local_schema()
@@ -144,9 +142,9 @@ class OpenAIFiscalExtractor:
             if combined:
                 attributed = parse_attributed_output(native, config)
                 receipt['attribution'] = attributed
-                receipt['extraction'] = validate_attribution(attributed, context, texts)
                 receipt['attribution_validation'] = dict(
-                    policy='issuer-evidence-v1', model_visual_artifact_ids=visual_evidence(attributed,context))
+                    policy='issuer-identity-v1', financial_evidence_checked=False)
+                receipt['extraction'] = validate_issuer(attributed, filing.cik)
             else:
                 receipt["extraction"] = parse_output(native, config)
             receipt["outcome"] = "extracted"

@@ -58,7 +58,7 @@ def configuration():
     inventory = json.loads(resource("implementation.json"))
     preparation = {name: inventory["files"][name] for name in ("html_text.py", "prepare.py", "attribution.py")}
     return dict(
-        version="eps-openai-luna-v7-v1", provider="openai", model="gpt-6-luna",
+        version="eps-openai-luna-v7-v2", provider="openai", model="gpt-6-luna",
         endpoint="https://api.openai.com/v1", prompt_version="eps-v7",
         prompt_sha256=sha256(resource("eps-v7.txt")).hexdigest(),
         response_schema_version="earnings_eps.fiscal.v2",
@@ -68,8 +68,8 @@ def configuration():
         attribution_prompt_sha256=sha256(resource('issuer-attribution-v1.txt')).hexdigest(),
         attribution_schema_sha256=sha256(resource('earnings_eps_attributed_v1.schema.json')).hexdigest(),
         attribution_transport_sha256=digest(attribution_transport_schema()),
-        preparation_version="filing-html-text-images-v3", preparation_sha256=digest(preparation),
-        adapter_version="openai-luna-fiscal-v2", implementation_sha256=digest(inventory), sdk_versions=SDK_VERSIONS,
+        preparation_version="filing-html-text-images-v4", preparation_sha256=digest(preparation),
+        adapter_version="openai-luna-fiscal-v3", implementation_sha256=digest(inventory), sdk_versions=SDK_VERSIONS,
         acceptance_policy="fiscal-eps-acceptance-v1",
         request_settings=dict(max_output_tokens=4096, reasoning_effort="medium", image_detail="high",
                               store=False, truncation="disabled", service_tier="default",
