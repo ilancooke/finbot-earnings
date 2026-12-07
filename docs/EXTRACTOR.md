@@ -7,7 +7,7 @@ not publish events, claim work, load `.env`, fetch web resources or write files.
 
 ## API and receipt
 
-`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v7-v2`
+`load_config()` returns a fresh copy of the frozen `eps-openai-luna-v7-v3`
 configuration. It checks packaged implementation hashes, prompt/schema hashes,
 compiled transport schema and installed dependency versions before use. Resources
 live in `src/finbot_earnings/processing/fiscal/resources/` and ship in the wheel.
@@ -128,7 +128,7 @@ Unsupported encodings hidden under a supported suffix still go to review.
 
 | Configuration bound | Inclusive limit |
 | --- | --- |
-| Standalone HTML documents | 16 (`.htm`, `.html`, `.xhtml`) |
+| Standalone HTML documents | 32 (`.htm`, `.html`, `.xhtml`) |
 | Original JPEG/PNG/non-animated GIF images | 64 |
 | Single HTML source | 16 MiB (16,777,216 bytes) |
 | Total selected source bytes | 64 MiB (67,108,864 bytes) |
@@ -136,7 +136,7 @@ Unsupported encodings hidden under a supported suffix still go to review.
 | Single image / total image bytes | 8 MiB / 48 MiB (8,388,608 / 50,331,648 bytes) |
 | Single image pixels / longest dimension | 16,000,000 / 8,192 pixels |
 | Complete encoded Responses JSON body | 96 MiB (100,663,296 bytes) |
-| Input token admission estimate | 900,000 |
+| Input token admission estimate | 1,000,000 |
 | Native response body | 2 MiB (2,097,152 bytes), streaming read bound |
 | Extracted JSON text | 64 KiB (65,536 UTF-8 bytes) |
 | Future output event reservation | 240 KiB (245,760 bytes); enforced by FiscalConsumer |

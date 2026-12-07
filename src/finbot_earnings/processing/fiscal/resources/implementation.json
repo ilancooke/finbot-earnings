@@ -5,7 +5,7 @@
     "__init__.py": "2fe4b123587471d44fa5cc59c1956860aecc652c6732088fa9035fc5a156acf3",
     "adapter.py": "85e50cc99183848acb1edd02963f76527beb77d9a4a0d084da1600287a67f5a1",
     "attribution.py": "5f278ff249563544485599ca3ea756be785423f9e428252b1679d16ae778eaf1",
-    "config.py": "d64e1982b04a2a4b5e1b8092df70cfa445925a2feaa2ba3f8fb8b9810eed4834",
+    "config.py": "e0788c244579ca455394db78c6122d994b1d891223e553543e78ffa9b51b16d3",
     "errors.py": "f2c984e90d88ed5032e97291b8391270f847210e87bb7b90d2fe408c6a4da28a",
     "html_text.py": "315a916636301e1021cdac976759305d7f4bfb863772e71118b89697af5293e7",
     "output.py": "54761a48c0358141d79074be8f6bbf56b12d8b337b19b2f619b88e229449d54a",
@@ -17,5 +17,5 @@
     "evaluation/contracts.py": "8af68f42844809a85cd528fdb2480aebb1aa1daa87cebd0c5709fc733e19f30d",
     "review/viewer.py": "42c0cf3347b04072d5160dbc4f17d582845c5d8e3555c7aa9e62cc6107d45ab1"
   },
-  "production_revision": "issuer-evidence-audit-only-v1"
+  "production_revision": "complete-6k-input-bounds-v1"
 }

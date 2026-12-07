@@ -65,8 +65,8 @@ is prompt-guided; the software cannot detect a mislabeled YTD value by structure
 Supported inputs are complete HTML plus original JPEG/PNG/non-animated GIF
 snapshots. TXT, PDF, WEBP or any other unsupported selected member rejects the
 **whole snapshot before inference**, including HTML with a PDF supplement. Bounds
-are frozen in [EXTRACTOR.md](EXTRACTOR.md): 16 HTML, 64 images, 64 MiB total source,
-2 MiB text, 96 MiB encoded request, 900,000 locally estimated tokens, and 2 MiB
+are frozen in [EXTRACTOR.md](EXTRACTOR.md): 32 HTML, 64 images, 64 MiB total source,
+2 MiB text, 96 MiB encoded request, 1,000,000 locally estimated tokens, and 2 MiB
 native response; per-member/image/pixel limits apply too. Never truncate, resize,
 omit selected members or split inference. Missing/size-mismatched objects are
 technical failures. Member/bound reasons remain inspectable. Output events are

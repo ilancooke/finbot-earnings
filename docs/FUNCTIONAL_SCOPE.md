@@ -58,8 +58,8 @@ drop selected files, or split extraction to fit bounds. Missing objects and
 stored-size mismatches are technical failures, not format review.
 
 Milestone 2's isolated extractor freezes [finite numeric bounds](EXTRACTOR.md#frozen-bounds-and-unsupported-inputs):
-16 HTML documents, 64 images, 64 MiB total source, 2 MiB prepared text, 96 MiB
-encoded request, a 900,000-token local estimate and a 2-MiB native response.
+32 HTML documents, 64 images, 64 MiB total source, 2 MiB prepared text, 96 MiB
+encoded request, a 1,000,000-token local estimate and a 2-MiB native response.
 The reference inputs, including HON's 34 images, pass these bounds offline; live
 provider access, full HON smoke and protected queue activation are verified.
 [Review reasons](CONTRACTS.md#review-and-failure-reasons)

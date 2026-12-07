@@ -203,6 +203,25 @@ def test_business_and_schema_outcomes_never_publish(repo, mode, expected):
     assert job["attempts"][0]["receipt"]["response"]
 
 
+@pytest.mark.parametrize('form', ['6-K', '6-K/A'])
+def test_non_earnings_six_k_completes_once_without_publication(repo, form):
+    payload, bodies = fixture(gaap='Company announcement without reported EPS.',
+                              adjusted='No adjusted diluted EPS is disclosed.')
+    payload['form_type'] = form
+    rehash(payload)
+    consumer, _ = worker(repo, dict(reported_diluted_eps=[], adjusted_diluted_eps=[]),
+                         source=Documents(bodies))
+    first = consumer.process(payload)
+    assert first.outcome == 'no_eps_extracted' and first.acknowledge
+    assert first.event_id is None and not consumer.publisher.payloads
+    saved = repo.get_job(first.work_id)
+    assert saved['status'] == 'no_eps_extracted' and saved['published_at'] is None
+    assert len(saved['attempts']) == 1 and len(consumer.calls) == 1
+    reads = list(consumer.documents.reads)
+    assert consumer.process(payload) == first
+    assert consumer.documents.reads == reads and len(consumer.calls) == 1
+
+
 def test_unsupported_mixed_and_oversized_whole_snapshots_before_inference(repo):
     for filing, source in (snapshot(extra=[("selected.pdf", b"%PDF-1", "application/pdf")]), snapshot()):
         payload = filing.to_dict()

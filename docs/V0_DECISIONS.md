@@ -20,7 +20,7 @@ approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented
 | Acceptance policy | `fiscal-eps-acceptance-v1` |
 | Output | `earnings.extracted` / `1.0`, new event family |
 | Work/record namespaces | `earnings-work:v2` / `earnings-processing:v2` |
-| Configuration version | `eps-openai-luna-v7-v2`, audit-only financial evidence update (2026-12-06) |
+| Configuration version | Prepared `eps-openai-luna-v7-v3`, complete-package capacity; deployed v7-v2 remains recorded in the release runbook |
 
 The isolated port implements preparation/transport with [hashes, pins and bounds](EXTRACTOR.md).
 Milestone 3 integrates that boundary with version-2 storage, transactional

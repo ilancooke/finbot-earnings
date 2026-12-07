@@ -1,3 +1,8 @@
+> Prepared capacity release: `eps-openai-luna-v7-v3`, digest
+> `71755f8d4eea37b4411920336b30af2dd90f0838709b849228e5c73aaf0a8127`.
+> Deploy before the producer admits complete 6-K packages. This is pending,
+> not a claim that production already runs the new configuration.
+
 # AWS runtime and release setup
 
 Updated 2026-10-26: **Milestone 6 is complete.** The recovered production
@@ -71,7 +76,7 @@ Empty arrays complete `no_eps_extracted`, no event or automatic inference retry.
 HTML plus original JPEG/PNG/non-animated GIF is supported. Any selected TXT/PDF or
 unsupported/oversized member sends the **whole snapshot** to review before inference,
 including mixed HTML/PDF; never truncate or omit members. The frozen limits are
-16 HTML, 64 images, 64 MiB total source, 2 MiB text, 96 MiB encoded request, 900,000
+32 HTML, 64 images, 64 MiB total source, 2 MiB text, 96 MiB encoded request, 1,000,000
 locally estimated tokens, 2 MiB native response and 240 KiB event; all per-member,
 image/pixel limits remain in [EXTRACTOR.md](EXTRACTOR.md).
 

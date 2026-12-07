@@ -144,7 +144,7 @@ Milestone 2 implements and tests this compilation and request settings.
 Milestone 2 froze `eps-openai-luna-v6-v1`. The 2026-12-05 image-validation update
 froze `eps-openai-luna-v6-v2`. The issuer-attribution update froze
 `eps-openai-luna-v7-v1`. The audit-only evidence update freezes
-`eps-openai-luna-v7-v2` in the isolated extractor's
+`eps-openai-luna-v7-v3` in the isolated extractor's
 `resources/configuration.json`; it is distinct from the legacy configuration
 dataclass. [EXTRACTOR.md](EXTRACTOR.md) specifies its bounds, receipt API and pins.
 An immutable configuration document includes these keys:

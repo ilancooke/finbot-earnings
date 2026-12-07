@@ -7,6 +7,29 @@ branch, push event, CI workflow path, completed status and successful conclusion
 No eligible run is an error; it never falls back to another commit or skips the
 existing artifact/assembly checks and production approval.
 
+## Complete 6-K capacity release (prepared)
+
+Deploy configuration `eps-openai-luna-v7-v3`, digest
+`71755f8d4eea37b4411920336b30af2dd90f0838709b849228e5c73aaf0a8127`, before
+merging/releasing finbot-filings policy `earnings-acquisition-v4`. Producer main CI
+automatically deploys, so keep that merge until this Lambda release is verified.
+No notifications release is needed: prompt eps-v7, preparation v4, schemas, model
+and acceptance remain unchanged. Capacity increases from 16 to 32 HTML documents
+and 900,000 to 1,000,000 locally estimated tokens. Other bounds remain unchanged;
+no truncation, member omission, PDF support or split extraction is introduced.
+
+Use the existing exact-commit CI artifact/deployment workflow and protected
+approval. Review the Worker code/config pin diff, preserve enabled consumption,
+and verify the live alias/config digest before producer rollout. Keep saved
+history; do not automatically reprocess prior earnings jobs under this new config.
+
+Check new 6-K traffic, then use the producer's stopped-service backfill preview/apply
+procedure for the 33 explicitly reviewed skipped filings. Start with a known earnings
+case and a non-earnings case. Nonempty accepted EPS produces normal events/emails;
+empty output completes without either. Repeated events reuse saved job identity.
+Different accessions covering one quarter can still produce multiple emails.
+Keep model-accuracy evaluation separate from offline workflow checks.
+
 ## Audit-only evidence release procedure — 2026-12-06
 
 Deploy notifications compatibility for prompt `eps-v7` / preparation

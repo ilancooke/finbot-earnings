@@ -58,7 +58,7 @@ def configuration():
     inventory = json.loads(resource("implementation.json"))
     preparation = {name: inventory["files"][name] for name in ("html_text.py", "prepare.py", "attribution.py")}
     return dict(
-        version="eps-openai-luna-v7-v2", provider="openai", model="gpt-6-luna",
+        version="eps-openai-luna-v7-v3", provider="openai", model="gpt-6-luna",
         endpoint="https://api.openai.com/v1", prompt_version="eps-v7",
         prompt_sha256=sha256(resource("eps-v7.txt")).hexdigest(),
         response_schema_version="earnings_eps.fiscal.v2",
@@ -76,12 +76,12 @@ def configuration():
                               prompt_cache_options=dict(mode="implicit", ttl="30m"),
                               timeout_seconds=120, sdk_max_retries=0),
         input_limits=dict(html_formats=["htm", "html", "xhtml"], image_formats=["jpeg", "png", "gif"],
-                          max_documents=16, max_images=64, max_document_bytes=16 * 1024 * 1024,
+                          max_documents=32, max_images=64, max_document_bytes=16 * 1024 * 1024,
                           max_source_bytes=64 * 1024 * 1024, max_text_bytes=2 * 1024 * 1024,
                           max_image_bytes=8 * 1024 * 1024, max_image_total_bytes=48 * 1024 * 1024,
                           max_image_pixels=16_000_000, max_image_dimension=8192,
                           max_encoded_request_bytes=96 * 1024 * 1024,
-                          max_input_token_estimate=900_000, image_token_allowance=8192,
+                          max_input_token_estimate=1_000_000, image_token_allowance=8192,
                           token_overhead_allowance=16384),
         persistence_limits=dict(max_response_bytes=2 * 1024 * 1024, max_extraction_bytes=64 * 1024,
                                 max_event_bytes=240 * 1024),

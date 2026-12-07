@@ -17,6 +17,12 @@ The deployed extractor uses configuration `eps-openai-luna-v7-v2`, prompt
 `eps-v7` and preparation `filing-html-text-images-v4`. See
 [extractor details](docs/EXTRACTOR.md) for configuration and validation rules.
 
+Prepared configuration `eps-openai-luna-v7-v3` increases complete-package capacity
+to 32 HTML documents and a 1,000,000-token local estimate. The model, prompt,
+preparation format, schemas and acceptance behavior are unchanged. Deploy this
+consumer before the producer enables all-6-K acquisition; see the
+[release procedure](docs/RELEASE_RUNBOOK.md#complete-6-k-capacity-release-prepared).
+
 Combined reports are processed in one model request. Supporting quotes, the exact
 model response and source metadata are retained for audits. Financial evidence
 is marked unchecked and does not control publication. Input integrity, format
@@ -96,10 +102,10 @@ commits outcome plus event/publication intent atomically. The new contract is
 - New `earnings-work:v2`, `earnings-processing:v2` and `EPS2#` storage namespaces
   preserve legacy jobs/events without migration, merging or automatic republication.
 
-Frozen `eps-openai-luna-v7-v2` bounds: 16 HTML, 64 images, 16 MiB per HTML,
+Prepared `eps-openai-luna-v7-v3` bounds: 32 HTML, 64 images, 16 MiB per HTML,
 64 MiB total source, 2 MiB prepared text, 8 MiB/image, 48 MiB total images,
 16 million pixels/8,192 longest-side pixels per image, 96 MiB encoded request,
-900,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.
+1,000,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.
 Events are bounded to 240 KiB. Receipts use immutable 128-KiB byte chunks, with a
 24-MiB cap per logical JSON blob. See [EXTRACTOR.md](docs/EXTRACTOR.md) for exact
 settings/pins, per-bound reasons and estimate limitations. All 50 saved inputs

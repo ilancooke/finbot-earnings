@@ -235,6 +235,41 @@ def test_request_bounds_prevent_oversized_complete_dispatch(bound):
     assert caught.value.reasons[0]["bound"] == bound
 
 
+@pytest.mark.parametrize("documents", [22, 32, 33])
+def test_complete_6k_document_capacity_is_explicit_and_never_truncated(documents):
+    # Three baseline HTML members plus a GLDG-sized complete exhibit inventory.
+    filing, source = snapshot(extra=[(f"exhibit-{i:02}.htm", b"<p>Original exhibit</p>", "text/html")
+                                    for i in range(documents - 3)])
+    seen = []
+    extractor, client = adapter(lambda request: seen.append(json.loads(request.content))
+                                or httpx.Response(200, json=native()))
+    try:
+        result = extractor.extract(filing, source)
+    finally:
+        client.close()
+    if documents <= 32:
+        assert result["provider_called"] and len(result["documents"]) == documents
+        assert len(seen) == 1 and len(source.reads) == documents
+    else:
+        assert not result["provider_called"] and not seen and not source.reads
+        assert result["reasons"][0]["bound"] == "max_documents"
+
+
+def test_expanded_input_estimate_admits_large_complete_package_with_context_margin():
+    filing, _ = snapshot()
+    config = load_config()
+    assert config["version"] == "eps-openai-luna-v7-v3"
+    assert config["input_limits"]["max_input_token_estimate"] == 1_000_000
+    # Approximate the audited large INFY package: 854,045 text bytes, six images.
+    request = dict(instructions="", text={}, input=[dict(content=[dict(text="x" * 854045)])])
+    result = check_request(request, filing, config, 6)
+    assert 900_000 < result["input_token_estimate"] < 1_000_000
+    request["input"][0]["content"][0]["text"] += "x" * 100000
+    with pytest.raises(ExtractionProblem) as caught:
+        check_request(request, filing, config, 6)
+    assert caught.value.reasons[0]["bound"] == "max_input_token_estimate"
+
+
 def test_source_mismatch_cannot_enter_inference():
     filing, source = snapshot()
     source.bodies[filing.artifacts[0].artifact_id] += b"changed"
