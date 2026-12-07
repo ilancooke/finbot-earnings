@@ -1,13 +1,8 @@
 # finbot-earnings
 
-Status updated 2026-10-26: **All six milestones are complete.**
-The production worker is deployed with queue consumption enabled. A genuine TSM
-snapshot passed actual SQS-triggered extraction, persistence, publication and output
-SQS receipt. Duplicate delivery reused the result with no additional provider call
-or publication. The earlier HON smoke covered all 35 selected artifacts, including
-34 images. Secret access and alarm-topic email are verified.
-See [release evidence](docs/RELEASE_EVIDENCE.md),
-[runbook](docs/RELEASE_RUNBOOK.md) and [checkpoint](ROADMAP.md#current-checkpoint).
+**Status: the production worker is deployed with queue consumption enabled.**
+See the [release runbook](docs/RELEASE_RUNBOOK.md) for deployment and recovery
+records, and the [roadmap](ROADMAP.md#current-checkpoint) for current work.
 
 This package consumes complete stored FilingReady snapshots from `finbot-filings`,
 extracts reported and adjusted diluted EPS, persists all outcomes and publishes
@@ -16,37 +11,23 @@ priority. Discovery/acquisition belongs to `finbot-filings`; quality experiments
 and golden-data review belong to `finbot-filing-evals`.
 
 
-## Audit-only evidence update (prepared locally)
+## Extraction and validation
 
-Current source freezes `eps-openai-luna-v7-v2`, prompt `eps-v7`, and preparation
-`filing-html-text-images-v4`. Its configuration digest is
-`25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`. This update is not deployed.
+The deployed extractor uses configuration `eps-openai-luna-v7-v2`, prompt
+`eps-v7` and preparation `filing-html-text-images-v4`. See
+[extractor details](docs/EXTRACTOR.md) for configuration and validation rules.
 
-Combined reports retain the existing one-request attributed model response with
-issuer identity, fiscal EPS and supporting quotes. The exact response, parsed
-attributed envelope, source inventory and optional tagged facts remain available
-for audits. `attribution_validation` records policy `issuer-identity-v1` and
-`financial_evidence_checked: false`; supporting evidence is a model explanation,
-not verified financial evidence.
-
-Publication no longer depends on quote matching, issuer names inside quotes,
-financial keywords, evidence-to-source references or tagged-EPS agreement.
-Primary-source CIK conflicts/malformed identity, the model's explicit unresolved
-issuer status and returned CIK conflicts still stop processing. File integrity,
-formats/bounds, response schemas, unique observations and single-period
-consistency remain enforced. Schema-valid missing or questionable evidence is
-retained without a financial publication gate. Empty EPS still produces no event.
+Combined reports are processed in one model request. Supporting quotes, the exact
+model response and source metadata are retained for audits. Financial evidence
+is marked unchecked and does not control publication. Input integrity, format
+and size limits, company-ID checks, response schemas, unique observations and
+single-period consistency remain enforced. Explicit unresolved issuer status
+still stops publication; empty EPS results produce no event.
 
 Financial interpretation belongs to the model; accuracy evaluation belongs to
-`finbot-filing-evals`. Offline replay of the four saved CEG/NEE response envelopes
-checks admission, persistence, publication and duplicate reuse on synthetic
-inputs. It is not a financial accuracy assessment or a fresh inference run.
-
-Deploy notifications compatibility for preparation v4 first, then earnings.
-No filings release is needed. Preserve consumption state, cutoffs, existing work,
-receipts and events. Completed review outcomes need an explicit fresh reprocess;
-this release does not automatically reopen them. See the
-[release runbook](docs/RELEASE_RUNBOOK.md) for the four recovery targets.
+`finbot-filing-evals`. Schema acceptance and saved evidence do not establish
+financial correctness. Deployment verification and recovery history belong in
+the [release runbook](docs/RELEASE_RUNBOOK.md).
 
 ## Implemented service
 
@@ -64,8 +45,9 @@ The worker has no Lambda reservation; its SQS source caps concurrency at two.
 The earlier deployed image-validation update (`eps-openai-luna-v6-v2`, preparation
 v2) detects JPEG/PNG/GIF encoding from verified bytes despite incorrect filenames
 or MIME headers, preserving original evidence. Its saved 50-filing parity replay
-is historical v6 evidence. Current source adds the pending audit-only evidence policy described above;
-financial accuracy for this configuration remains unmeasured.
+is historical v6 evidence. Current source and production use the audit-only
+evidence policy described above; financial accuracy for this configuration
+remains unmeasured.
 
 ## Start or resume a milestone
 

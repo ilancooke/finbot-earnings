@@ -1,6 +1,20 @@
 # finbot-earnings roadmap
 
-## Pending audit-only financial evidence release — 2026-12-06
+## Current checkpoint
+
+- The audit-only financial evidence implementation is deployed with SQS processing
+  enabled. Notifications supports preparation v4; all original launch milestones
+  remain complete.
+- All four targeted CEG/NEE recoveries were accepted and their emails confirmed.
+  Supporting evidence remains saved and marked unchecked. Original review records
+  remain historical; do not repeat the completed recoveries to clear old statuses.
+- Deployment identifiers, verification results and recovery event timestamps are
+  recorded in the [release runbook](docs/RELEASE_RUNBOOK.md#verified-audit-only-release-and-recovery--2026-12-06-phoenix).
+- Next: monitor ordinary traffic and assess financial accuracy separately in
+  `finbot-filing-evals`. No further deployment or targeted recovery is pending
+  for this update.
+
+## Historical local preparation — audit-only financial evidence — 2026-12-06
 
 - Implemented locally in earnings and notifications; not committed or deployed.
 - Earnings keeps the existing combined-report model request, attributed envelope,
@@ -94,20 +108,7 @@ Suggested new-session instruction:
 > incomplete milestone, verify its exit criteria, update both documents and
 > append a handoff record, then stop before the next milestone.
 
-## Current checkpoint
-
-- Date: 2026-12-06. Audit-only financial evidence implementation is complete
-  locally; release/recovery are pending. Follow the pending release section above
-  and RELEASE_RUNBOOK. All original launch milestones remain complete.
-- User reported that acknowledgment of 33 recovered upstream failure reports
-  cleared the SQS alarms. Four CEG/NEE earnings reviews remain unchanged in AWS.
-- Uncommitted earnings files: README/ROADMAP; AWS_RUNTIME, CONTRACTS, EXTRACTOR,
-  RELEASE_RUNBOOK and V0_DECISIONS; event-schema provenance enum; deployment
-  digest pin; fiscal adapter/attribution/config and frozen configuration/inventory;
-  issuer-attribution/consumer tests and saved-response fixture. Notifications has
-  README, consumer schema and compatibility/delivery tests. No filings edits.
-- Historical v7-v1 source-evidence gates remain documented as historical behavior;
-  saved production records are neither modified nor automatically replayed.
+## Historical checkpoints
 
 ### Historical image-validation checkpoint — 2026-12-05
 
@@ -1696,3 +1697,14 @@ their consequences, and distinguish them from implementation progress.
 - Resume: notifications commit/CI/deploy first; earnings commit/CI/reviewed deploy
   second; inspect one review and explicitly reprocess, verify event/email, then
   recover only the remaining three. Preserve all original records.
+
+## Deployment/recovery completion record — 2026-12-06 Phoenix
+
+Notifications compatibility was deployed before earnings; production alias 4 and
+its configuration/SQS mapping were verified read-only. The user ran the four
+planned fresh recovery commands. All were accepted and published after one
+provider attempt and one publication attempt each. Receipts retained native
+responses and audit-only evidence, and exact-event Gmail searches found each
+email. Full evidence is in RELEASE_RUNBOOK. Runtime code is unchanged by this
+record; original processing history remains intact. Resume with ordinary
+monitoring and the separate evaluation package, not another recovery batch.

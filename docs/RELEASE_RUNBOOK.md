@@ -7,7 +7,7 @@ branch, push event, CI workflow path, completed status and successful conclusion
 No eligible run is an error; it never falls back to another commit or skips the
 existing artifact/assembly checks and production approval.
 
-## Pending audit-only evidence release — 2026-12-06
+## Audit-only evidence release procedure — 2026-12-06
 
 Deploy notifications compatibility for prompt `eps-v7` / preparation
 `filing-html-text-images-v4` first, then earnings configuration
@@ -39,7 +39,8 @@ Each target normally requires one paid model request and can publish a new event
 and email. Validate saved evidence, audit-only receipt policy, event and delivery
 before expanding to the remaining three. Do not reopen unrelated reviews,
 reset attempt budgets, replay accepted filings, overwrite original receipts or
-purge queues. No recovery has been performed as part of this local change.
+purge queues. All four recoveries have now completed; see the verified release record below.
+The procedure above is retained for reference and must not be repeated blindly.
 
 ## Historical launch release
 
@@ -366,3 +367,49 @@ and empty results remain CLI-visible. No numeric latency SLA is claimed.
 
 Milestone 6 remains incomplete until the enabled queue-triggered event and actual
 inspection receipt are recorded with deployed identities and the live-test ledger.
+
+## Verified audit-only release and recovery — 2026-12-06 Phoenix
+
+Notifications commit `a475476e9ea069c6cf03790e309e4031d8791c38` passed
+CI **47713508126**. The user built, synthesized, reviewed the Lambda-only diff
+and deployed the private production assembly. Read-only inspection confirmed
+`finbot-notifications-prod` UPDATE_COMPLETE, Lambda Active/update Successful,
+and asset `bb504866d77816dcfaff5a58e2460313f9e0ea5d56485deb8f4020ab788994e7.zip`.
+
+Earnings commit `a8da69a8815a2301bfbb4779c55c094adae13da2` passed CI
+**47713317776**. Protected Deploy **47714727645** verified the exact artifact
+and assembly checksum; its reviewed diff changed only Lambda code/configuration,
+version and production alias. After user approval it succeeded. AWS inspection
+confirmed UPDATE_COMPLETE, production alias **version 4**, Active/update
+Successful, configuration digest
+`25453494d9822242db3ab71b3fcfc782fcf6f423161e15a3bbd3d9bd0dd989d8`, and
+asset `72e932ae29fe6d5dfde5af05ca60cce0b322fe3f77b7fdf32361eb639f099483.zip`.
+The existing SQS mapping remained Enabled on the production alias, batch one,
+maximum concurrency two. No filings deployment or new resources were needed.
+
+The user then ran four targeted `reprocess` commands under fresh
+`audit-only-20261206-*` run IDs. Every new work item was accepted, with one
+provider attempt and one publication attempt. Read-only receipt inspection
+verified saved native responses, retained supporting evidence, configuration
+`eps-openai-luna-v7-v2`, policy `issuer-identity-v1` and
+`financial_evidence_checked: false`. Exact-event-ID Gmail searches confirmed
+all four messages. No independent financial accuracy assessment is claimed.
+
+| Ticker | Filing | Event suffix (`earnings.extracted:1.0:` prefix) | Published at (UTC) |
+| --- | --- | --- | --- |
+| CEG | `0001868275-26-000119` (10-Q) | `ae1481fd0b2731570c197585daeaf1e7e55ecfa863ffcd633f1c5f96282e9e58` | `2026-12-06T23:20:37.437420Z` |
+| NEE | `0000753308-26-000077` (8-K) | `db51c5490158a32b2416bce1b34003ca076419e9d642f8100d6139007a330162` | `2026-12-07T02:10:12.191981Z` |
+| CEG | `0001868275-26-000116` (8-K) | `fb8e2603aaa823752c65e926720daace5ee9689bbef53d636d5a132e9f6f8c74` | `2026-12-07T03:04:27.485675Z` |
+| NEE | `0000753308-26-000081` (10-Q) | `215241fc7c53784dbb8f6e5cb9d5554dcf5fd1fed6e6ce3003cbfb8d909c1127` | `2026-12-07T03:07:01.545751Z` |
+
+Returned Q3 FY2026 EPS (USD): CEG 10-Q and 8-K reported 5.19 / adjusted 5.06;
+NEE 8-K reported 2.28 / adjusted 1.24; NEE 10-Q reported 2.28 / adjusted empty.
+These are observed model outputs, not independently verified golden labels.
+The initial four review records remain historical; fresh work/event identities
+record recovery. Original reviews must not be repeatedly reprocessed to clear an
+old status listing. Monitor future traffic and evaluate accuracy separately in
+`finbot-filing-evals`.
+
+All production mutations, provider extraction calls and resulting email sends
+were initiated by the user's deployment/reprocess commands. Assistant tools were
+read-only for AWS and Gmail. This documentation update changes no runtime code.
