@@ -1,5 +1,17 @@
 # Reviewed release and initial activation
 
+## Discovery timestamp addition (prepared)
+
+Release notifications compatibility/formatting first, then this earnings
+passthrough, then filings. Optional `FilingReady.discovered_at` is copied to
+`earnings.extracted.source.discovered_at`; schemas remain 1.0 and snapshot/work/
+event identities do not change. Preserve enabled consumption and existing config
+pins. Use the existing exact-commit CI asset/protected release workflow and verify
+each consumer before releasing its producer. No extraction configuration change,
+new resource, permission, history migration, replay, reprocessing or email resend
+is needed. Existing saved payloads remain unchanged; cloud execution requires
+separate explicit authorization.
+
 The CI-artifact lookup deliberately omits GitHub's server-side status filter:
 it returned an empty result for a confirmed successful run during the 2026-12-05
 release. `scripts/select_ci_run.py` checks the returned run's exact commit, main

@@ -27,7 +27,7 @@ The notification contains references, not document bytes.
 
 ### Envelope
 
-All fields below are required.
+All fields below are required except `discovered_at`.
 
 | Field | Type | Contract |
 | --- | --- | --- |
@@ -40,12 +40,22 @@ All fields below are required.
 | `company_name` | String | Reviewed upstream company name, frozen with the snapshot |
 | `form_type` | String | Original SEC form, retaining amendment suffix when present |
 | `filed_at` | UTC timestamp string | Canonical SEC acceptance time |
+| `discovered_at` | Optional UTC timestamp string | First canonical Finbot observation of this filing on EDGAR; not SEC publication time |
 | `ready_at` | UTC timestamp string | First durable completion of this stored snapshot |
 | `primary_artifact_id` | String | Primary report's identity, present exactly once in `artifacts` |
 | `artifacts` | Array of objects | Nonempty complete selected manifest, sorted by `artifact_id` |
 
 Use normalized UTC timestamps in `YYYY-MM-DDTHH:MM:SS.ffffffZ` form so equivalent
 timestamps have one representation for snapshot hashing.
+
+New upstream payloads may include `discovered_at` with
+`filed_at <= discovered_at <= ready_at`. Explicit null, malformed timestamps and
+invalid ordering are rejected. Older payloads omit it and remain valid. Preserve
+the exact timestamp in the saved input/receipt and accepted event's
+`source.discovered_at`; never infer it. Existing saved inputs/events are not
+enriched, reprocessed or republished. This is optional timing metadata outside
+the snapshot hash and work/event identity; schema versions remain 1.0. Release
+notifications compatibility first, earnings second and filings last.
 
 ### Artifact entries
 
@@ -96,7 +106,7 @@ primary_artifact_id, artifacts
 Include every artifact field present in the manifest. Sort artifact entries by
 their case-sensitive `artifact_id`; sort all JSON object keys, use no insignificant
 whitespace, emit Unicode as UTF-8 and preserve original string case. Normalize
-timestamps before hashing. Exclude `ready_at`, `snapshot_id`, the SNS/SQS wrapper
+timestamps before hashing. Exclude `discovered_at`, `ready_at`, `snapshot_id`, the SNS/SQS wrapper
 and other transport metadata.
 
 Equivalent input produces the same identity regardless of notification retries
@@ -242,14 +252,15 @@ provider again; exactly-once inference is not promised.
 ## earnings.extracted 1.0 event
 
 [earnings_extracted_v1.schema.json](contracts/earnings_extracted_v1.schema.json)
-is the documentation schema. All listed fields are required, no additional fields:
+is the documentation schema. All listed fields are required except optional
+`source.discovered_at`; no additional fields:
 
 | Field | Meaning |
 | --- | --- |
 | `event_type`, `schema_version` | Exactly `earnings.extracted`, `1.0` |
 | `event_id` | Derived immutable ID above; downstream deduplication key |
 | `issuer` | `cik`, `ticker`, `company_name`, copied from authoritative input |
-| `source` | `filing_id`, `snapshot_id`, `form_type`, `filed_at`, `ready_at`, `primary_artifact_id`, `manifest_ref`; one input snapshot |
+| `source` | `filing_id`, `snapshot_id`, `form_type`, `filed_at`, optional `discovered_at`, `ready_at`, `primary_artifact_id`, `manifest_ref`; one input snapshot |
 | `extraction` | Complete accepted fiscal v2 object; both EPS arrays, at least one nonempty |
 | `processing` | Fields detailed below |
 | `extraction_started_at`, `extraction_completed_at` | Start/end of the saved successful extraction attempt; original timestamps survive recovery |

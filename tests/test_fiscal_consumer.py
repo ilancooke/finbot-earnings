@@ -144,13 +144,18 @@ def test_combined_audit_path_preserves_schema_and_consistency_gates(repo, case, 
     assert repo.get_job(result.work_id)['attempts'][0]['receipt']['response'] == native(response)
 
 
-def test_end_to_end_duplicate_event_schema_decimal_refs_and_provenance(repo):
+@pytest.mark.parametrize('with_discovery', [False, True])
+def test_end_to_end_duplicate_event_schema_decimal_refs_and_provenance(repo, with_discovery):
     consumer, payload = worker(repo)
+    if with_discovery:
+        payload['discovered_at'] = '2026-10-14T00:00:00.500000Z'
     first = consumer.process(payload)
     assert first.acknowledge and first.outcome == "accepted"
     assert consumer.process(payload) == first and len(consumer.calls) == 1
     assert len(consumer.publisher.payloads) == 1 and len(consumer.documents.reads) == 3
     event = repo.event(first.event_id)
+    assert event['source'].get('discovered_at') == payload.get('discovered_at')
+    assert ('discovered_at' in event['source']) == with_discovery
     schema = json.loads(Path("docs/contracts/earnings_extracted_v1.schema.json").read_text())
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(event)
     assert event["extraction"] == labels() and event["extraction"]["reported_diluted_eps"][0]["value"] == "-1.230"

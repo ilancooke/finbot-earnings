@@ -4,6 +4,12 @@
 See the [release runbook](docs/RELEASE_RUNBOOK.md) for deployment and recovery
 records, and the [roadmap](ROADMAP.md#current-checkpoint) for current work.
 
+Prepared discovery timing update: accept optional `FilingReady.discovered_at` and
+preserve it as `earnings.extracted.source.discovered_at` for future notifications.
+It is Finbot's first observation on EDGAR, not SEC publication time. Older inputs
+and saved events remain unchanged. Release notifications, then earnings, then
+filings; no historical replay, extraction rerun or email resend is needed.
+
 This package consumes complete stored FilingReady snapshots from `finbot-filings`,
 extracts reported and adjusted diluted EPS, persists all outcomes and publishes
 immutable `earnings.extracted` results. Low discovery-to-reporting latency is a

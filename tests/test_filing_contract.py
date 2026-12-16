@@ -25,6 +25,17 @@ def test_independent_producer_golden_vector():
     assert FilingReady.parse(payload).snapshot_id == parsed.snapshot_id
 
 
+def test_optional_discovery_preserved_without_changing_snapshot_identity():
+    payload, _ = fixture()
+    historical = FilingReady.parse(payload)
+    assert historical.to_dict() == payload
+    payload['discovered_at'] = '2026-10-14T00:00:00.500000Z'
+    parsed = FilingReady.parse(payload)
+    assert parsed.discovered_at == payload['discovered_at']
+    assert parsed.to_dict() == payload
+    assert parsed.snapshot_id == historical.snapshot_id
+
+
 def test_raw_and_sns_notifications_and_topic_check():
     payload, _ = fixture()
     wrapped = dict(Type="Notification", TopicArn="expected", Message=json.dumps(payload))
@@ -40,6 +51,10 @@ def test_raw_and_sns_notifications_and_topic_check():
     lambda p: p.update(cik="320193"),
     lambda p: p.update(snapshot_id="0" * 64),
     lambda p: p.update(ready_at="2026-10-14T00:00:01Z"),
+    lambda p: p.update(discovered_at=None),
+    lambda p: p.update(discovered_at="2026-10-14T00:00:00.500000"),
+    lambda p: p.update(discovered_at="2026-10-13T23:59:59.000000Z"),
+    lambda p: p.update(discovered_at="2026-10-14T00:00:02.000000Z"),
     lambda p: p.update(filed_at="2026-02-30T00:00:00.000000Z"),
     lambda p: p.update(extra=True),
     lambda p: p.update(artifacts=[]),

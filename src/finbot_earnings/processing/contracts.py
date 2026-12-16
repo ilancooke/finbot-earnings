@@ -112,6 +112,7 @@ class FilingReady:
     ready_at: str
     primary_artifact_id: str
     artifacts: tuple[ArtifactReference, ...]
+    discovered_at: str | None = None
 
     @classmethod
     def parse(cls, message: str | bytes | dict, *, expected_topic_arn: str | None = None):
@@ -132,7 +133,7 @@ class FilingReady:
                 value = json_value(value["Message"])
             required = ("event_type", "schema_version", "filing_id", "snapshot_id", "cik", "ticker",
                         "company_name", "form_type", "filed_at", "ready_at", "primary_artifact_id", "artifacts")
-            fields(value, required)
+            fields(value, required, optional=("discovered_at",))
             if len(json_text(value).encode("utf-8")) > 256 * 1024:
                 raise ContractError("filing notification exceeds 256 KiB")
             if value["event_type"] != "filing.ready" or value["schema_version"] != "1.0":
@@ -146,6 +147,10 @@ class FilingReady:
                 raise ContractError("unsupported form")
             timestamp(value["filed_at"])
             timestamp(value["ready_at"])
+            if "discovered_at" in value:
+                discovered = timestamp(value["discovered_at"])
+                if not timestamp(value["filed_at"]) <= discovered <= timestamp(value["ready_at"]):
+                    raise ContractError("discovered_at must be between acceptance and readiness")
             if not isinstance(value["artifacts"], list) or not value["artifacts"]:
                 raise ContractError("nonempty artifact manifest required")
             artifacts = tuple(sorted((ArtifactReference.parse(item, value["filing_id"]) for item in value["artifacts"]),
@@ -158,13 +163,13 @@ class FilingReady:
             digest = hashlib.sha256(json_text(canonical).encode("utf-8")).hexdigest()
             if digest != value["snapshot_id"]:
                 raise ContractError("snapshot hash mismatch")
-            return cls(**{name: value[name] for name in cls.__dataclass_fields__ if name != "artifacts"}, artifacts=artifacts)
+            return cls(**{name: value[name] for name in cls.__dataclass_fields__ if name != "artifacts" and name in value}, artifacts=artifacts)
         except ContractError:
             raise
         except (ValueError, TypeError, KeyError, UnicodeError, OverflowError) as exc:
             raise ContractError("invalid filing notification") from exc
 
     def to_dict(self):
-        return {**{name: value for name, value in vars(self).items() if name != "artifacts"},
+        return {**{name: value for name, value in vars(self).items() if name != "artifacts" and value is not None},
                 "event_type": "filing.ready", "schema_version": "1.0",
                 "artifacts": [item.to_dict() for item in self.artifacts]}

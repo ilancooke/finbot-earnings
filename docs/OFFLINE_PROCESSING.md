@@ -74,6 +74,13 @@ bounded to 240 KiB; overflow is review with no partial EPS publication.
 
 ## Identity, history and storage
 
+Optional `FilingReady.discovered_at` is preserved exactly in the stored input and
+receipt and copied into accepted events as `source.discovered_at`. Legacy inputs
+omit it and serialize identically to before. It is outside snapshot/work/event
+identity, and existing saved payloads remain immutable. Do not enrich an existing
+work identity or replay/reprocess history to add it; new producer snapshots carry
+the first canonical filing discovery time for future notifications.
+
 [CONTRACTS.md](CONTRACTS.md) defines canonical identity and logical references.
 `FiscalIdentity` hashes namespace, filing/snapshot, config version/content digest,
 and run ID. Work, record and event prefixes are `earnings-work:v2`,

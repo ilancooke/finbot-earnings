@@ -75,6 +75,7 @@ def make_event(job, receipt, now):
     return dict(event_type="earnings.extracted", schema_version="1.0", event_id=identity.event_id,
         issuer={k: source[k] for k in ("cik", "ticker", "company_name")},
         source={**{k: source[k] for k in ("filing_id", "snapshot_id", "form_type", "filed_at", "ready_at", "primary_artifact_id")},
+                **({"discovered_at": source["discovered_at"]} if "discovered_at" in source else {}),
                 "manifest_ref": identity.record_ref + "/input"}, extraction=receipt["extraction"],
         processing=dict(work_id=identity.work_id, processing_record_ref=identity.record_ref, run_id=identity.run_id,
             extraction_config_version=config["version"], extraction_config_sha256=identity.extraction_config_sha256,
