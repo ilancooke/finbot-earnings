@@ -2,24 +2,22 @@
 
 ## Current checkpoint
 
-- Production remains enabled. Phase 0 verified that capacity configuration
-  `eps-openai-luna-v7-v3` and discovery timestamp passthrough were already deployed.
-  Extraction/event/recovery behavior is unchanged by this CI/CD work.
-- Phase 2 CI/CD implementation is complete locally: main CI calls a private
-  plan/approve/apply coordinator, exact native-tested ZIPs are durably archived,
-  retry uses current-main tested builds, rollback uses compatible retained releases.
-  Existing alias/resource identities, fiscal pin, consumption and history are preserved.
-- New delivery defaults off. No commits, pushes, GitHub settings, AWS runtime/access
-  changes, model calls, notification sends, replay or live rollback were performed.
-  The existing production reviewer remains. Hosted native execution, actual provider
-  permission proof and archive seeding are rollout prerequisites.
-- Next implementation milestone is workspace phase 3 filings, only when requested.
-  Installation/activation of the three pipelines is separately reviewed phase 4.
-  See [delivery setup](docs/CICD_DELIVERY.md), [operator runbook](docs/RELEASE_RUNBOOK.md)
-  and [workspace phase-2 report](../../CICD_PHASE2_REPORT.md).
-- All original launch milestones and the four CEG/NEE recoveries remain complete.
-  Historical release/recovery evidence is preserved in
-  [RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md); do not repeat those operations.
+- Phase 4 CI/CD rollout is complete and automatic application deployment is enabled.
+  Push to main and watch CI; infrastructure/settings changes need owner approval.
+  Exact tested ZIPs, private plans and successful receipts are retained in S3.
+- Restricted CloudFormation application updates and denial checks were exercised
+  with the real delivery identity. Main-only environments require the independent
+  protection App; infrastructure has the exact owner reviewer and no admin bypass.
+  Changed deployment tooling requires separate approval of its exact revision.
+- The original deployed ZIP is archived unchanged, including historical bytecode.
+  New CI artifacts reject bytecode. Drift checks preserve subscriptions owned by
+  downstream consumers while still blocking changes to owned resource settings.
+- Production consumption, alias wiring, fiscal pin, provider configuration,
+  event contracts and saved processing/recovery history remain preserved.
+  No model call, worker invocation, queue read/replay or rollback exercise was run.
+- Original launch milestones and recoveries remain complete. Use
+  [delivery setup](docs/CICD_DELIVERY.md), [operator runbook](docs/RELEASE_RUNBOOK.md)
+  and [workspace checkpoint](../../CICD_PHASE4_CHECKPOINT.md) for current handoff.
 
 ## Historical local preparation — audit-only financial evidence — 2026-12-06
 
@@ -1744,3 +1742,32 @@ monitoring and the separate evaluation package, not another recovery batch.
   extensions/access setup, infra/delivery examples/catalogue, scripts/release*, native
   build/validation/selection tools, test assertions/fixtures, packaging, README and
   delivery/runtime/history documents. Phase-0 specifications remain proposals.
+
+
+## Completion record — CI/CD phase 4 — 2026-12-27 Phoenix
+
+- Installed and enabled the reviewed GitHub Actions pipeline after draining the
+  legacy deployment workflow. Routine source releases require a main push and
+  watching CI; settings/infrastructure changes retain owner review.
+- Privately archived the exact original deployed ZIP after source/checksum and
+  native verification (52182032376), preserving original evidence and version 6.
+- Reviewed migration 52182285962 succeeded. Actual application-role qualification
+  52182808002 passed the code-only CloudFormation path and effective denial checks.
+  The administrator retained immutable evidence and version/SHA/access-bound proof.
+- Automatic source acceptance push 52183326785 passed CI, private prepare and
+  restricted application apply without manual approval. Its application change
+  only clarified a module description; extraction and event behavior are unchanged.
+- Preserved enabled consumption, fiscal pin, provider references, subscriptions,
+  storage and processing/recovery history. Retired old CI identities with explicit
+  deny policies; main-only environments require the independent App with no admin
+  bypass. Infrastructure retains the exact owner reviewer.
+- Fixed original-seed bytecode compatibility without allowing caches in ordinary
+  CI. Drift details preserve downstream-managed topic subscriptions while blocking
+  changes to owned settings. Added only the scoped read permission for those details.
+- Validation: 366 offline tests; compile, pip check, distribution build, actionlint
+  and diff checks; hosted native verification and real automatic deployment passed.
+  No worker invocation, model call, queue read/replay, notification test or live
+  rollback exercise was initiated. Production's existing normal consumption stayed enabled.
+- Resume ordinary releases through CI. The remaining cross-package rollout is
+  filings; this earnings milestone does not authorize starting it automatically.
+  See the workspace Phase 4 checkpoint for retained evidence and package handoff.
