@@ -23,7 +23,7 @@ def main():
     manifest_path = directory / "asset-manifest.json"
     if args.existing_deployment:
         from scripts.release_core import zip_entries
-        zip_entries((directory / "lambda.zip").read_bytes())
+        zip_entries((directory / "lambda.zip").read_bytes(), allow_bytecode=True)
         root = Path(__file__).resolve().parents[1]
         require(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() == args.commit, "wrong_checkout")
         with tempfile.TemporaryDirectory() as temporary:

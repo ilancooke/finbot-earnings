@@ -125,3 +125,36 @@ def test_only_legacy_bootstrap_metadata_parameter_is_recognized():
     for change in ({"ParameterKey": "RuntimeSettings"}, {"ParameterValue": "/private/runtime"}, {"ResolvedValue": "unknown"}):
         with pytest.raises(Blocked, match="mutable_parameter_reference"):
             verify_parameters([{**legacy, **change}], template)
+
+
+@pytest.mark.parametrize('status,path,change,inline,allowed', [
+    ('IN_SYNC', '', '', False, True),
+    ('MODIFIED', '/Subscription/0', 'ADD', False, True),
+    ('MODIFIED', '/Subscription/0', 'REMOVE', False, False),
+    ('MODIFIED', '/TopicName', 'NOT_EQUAL', False, False),
+    ('MODIFIED', '/Subscription/0', 'ADD', True, False),
+    ('DELETED', '/Subscription/0', 'ADD', False, False),
+])
+def test_drift_preserves_separately_managed_subscriptions_only(config, status, path, change, inline, allowed):
+    from unittest.mock import Mock
+    aws = AWS(config)
+    aws.cf = Mock()
+    topic = {'Type': 'AWS::SNS::Topic', 'Properties': {'TopicName': 'owned'}}
+    if inline:
+        topic['Properties']['Subscription'] = []
+    aws.cf.get_template.return_value = {'TemplateBody': {'Resources': {
+        'Topic': topic, 'OwnedSubscription': {'Type': 'AWS::SNS::Subscription'},
+        'Secret': {'Type': 'AWS::SecretsManager::Secret'}}}}
+    aws.cf.detect_stack_resource_drift.return_value = {'StackResourceDrift': {
+        'StackResourceDriftStatus': status,
+        'PropertyDifferences': [] if not path else [{'PropertyPath': path, 'DifferenceType': change}]}}
+    aws.cf.detect_stack_drift.return_value = {'StackDriftDetectionId': 'checked'}
+    aws.cf.describe_stack_drift_detection_status.return_value = {
+        'DetectionStatus': 'DETECTION_COMPLETE', 'StackDriftStatus': 'IN_SYNC'}
+    if allowed:
+        aws.drift(sleep=lambda _: None)
+        aws.cf.detect_stack_drift.assert_called_once_with(StackName=config['stack'], LogicalResourceIds=['OwnedSubscription'])
+    else:
+        with pytest.raises(Blocked, match='unexplained_drift'):
+            aws.drift(sleep=lambda _: None)
+        aws.cf.detect_stack_drift.assert_not_called()

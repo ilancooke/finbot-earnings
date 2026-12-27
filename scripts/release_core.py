@@ -26,7 +26,7 @@ def valid_release(value):
     return value
 
 
-def zip_entries(content):
+def zip_entries(content, *, allow_bytecode=False):
     require(len(content) <= 50 * 1024 * 1024, "asset_too_large")
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         infos = archive.infolist()
@@ -39,8 +39,8 @@ def zip_entries(content):
                     and not stat.S_ISLNK(info.external_attr >> 16), "invalid_zip")
             if info.is_dir():
                 continue
-            require(not info.filename.endswith((".pyc", ".local.json", "config.prod.json"))
-                    and "__pycache__" not in path.parts, "invalid_zip")
+            require(not info.filename.endswith((".local.json", "config.prod.json")), "invalid_zip")
+            require(allow_bytecode or (not info.filename.endswith(".pyc") and "__pycache__" not in path.parts), "invalid_zip")
             data = archive.read(info)
             result.append(dict(path=info.filename, sha256=sha256(data), size_bytes=len(data)))
         return sorted(result, key=lambda e: e["path"])
@@ -58,7 +58,7 @@ def verify_artifact(content, manifest, *, commit=None, run_id=None, run_attempt=
     require(manifest.get("compatibility") == "earnings-processing-v2", "incompatible_artifact")
     require(not native or manifest.get("native_verified") is True, "unverified_native_asset")
     require(sha256(content) == manifest.get("zip_sha256"), "wrong_checksum")
-    entries = zip_entries(content)
+    entries = zip_entries(content, allow_bytecode=manifest["artifact_origin"] == "verified-deployed-seed")
     require(entries == manifest.get("files") and sha256(canonical(entries)) == manifest.get("tree_sha256"), "wrong_asset_tree")
     require(any(e["path"] == "finbot_earnings/processing/fiscal/resources/earnings_eps_fiscal_v2.schema.json" for e in entries), "missing_schema")
     with zipfile.ZipFile(io.BytesIO(content)) as archive:

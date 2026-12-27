@@ -154,7 +154,21 @@ class AWS(History):
             template = json.loads(template)
         # The Secrets Manager provider read handler lists GetSecretValue. Never
         # grant that to delivery. Verify this immutable resource's metadata in snapshot().
-        ids = sorted(key for key, value in template["Resources"].items() if value["Type"] != "AWS::SecretsManager::Secret")
+        # SNS reports subscriptions created by separate resources/consumer stacks
+        # as topic drift. Those subscriptions are not owned by the topic itself.
+        # Inspect topics separately and allow only added aggregate subscriptions;
+        # every topic setting and each owned Subscription resource stays checked.
+        for key, resource in resources(template, "AWS::SNS::Topic").items():
+            observed = self.cf.detect_stack_resource_drift(StackName=self.settings["stack"],
+                LogicalResourceId=key)["StackResourceDrift"]
+            if observed["StackResourceDriftStatus"] != "IN_SYNC":
+                differences = observed.get("PropertyDifferences", [])
+                require(observed["StackResourceDriftStatus"] == "MODIFIED"
+                    and "Subscription" not in resource.get("Properties", {}) and differences
+                    and all(d["DifferenceType"] == "ADD" and re.fullmatch(r"/Subscription/[0-9]+", d["PropertyPath"])
+                            for d in differences), "unexplained_drift")
+        ids = sorted(key for key, value in template["Resources"].items()
+                     if value["Type"] not in {"AWS::SecretsManager::Secret", "AWS::SNS::Topic"})
         require(0 < len(ids) <= 100, "unsupported_drift_scope")
         token = self.cf.detect_stack_drift(StackName=self.settings["stack"], LogicalResourceIds=ids)["StackDriftDetectionId"]
         for _ in range(90):

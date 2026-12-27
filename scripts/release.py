@@ -264,7 +264,8 @@ def seed(aws, *, release, commit, artifact):
     state = aws.snapshot()
     require(state["latest"]["sha"] == code_b64(manifest), "seed_not_live_code")
     require(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() == commit, "wrong_seed_source")
-    application = {e["path"]: e["sha256"] for e in manifest["files"] if e["path"].startswith(SOURCE + "/")}
+    application = {e["path"]: e["sha256"] for e in manifest["files"] if e["path"].startswith(SOURCE + "/")
+                   and "__pycache__" not in e["path"].split("/") and not e["path"].endswith(".pyc")}
     local = {p.relative_to(ROOT / "src").as_posix(): sha256(p.read_bytes()) for p in (ROOT / "src" / SOURCE).rglob("*")
              if p.is_file() and "__pycache__" not in p.parts and not p.name.endswith(".pyc")}
     require(application == local, "seed_source_mismatch")

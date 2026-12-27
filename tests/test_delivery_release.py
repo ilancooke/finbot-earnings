@@ -599,3 +599,22 @@ def test_qualification_captures_context_before_github_preflight(config, monkeypa
         qualify.main()
     assert qualify.PRIVATE_CONTEXT == {'aws': aws, 'release': '201-1'}
     assert not aws.mock_calls
+
+
+def test_legacy_bytecode_is_accepted_only_in_verified_original_seed(artifact):
+    content, manifest = artifact
+    with zipfile.ZipFile(io.BytesIO(content)) as original:
+        destination = io.BytesIO()
+        with zipfile.ZipFile(destination, 'w') as updated:
+            for name in original.namelist():
+                updated.writestr(name, original.read(name))
+            updated.writestr('finbot_earnings/__pycache__/__init__.cpython-313.pyc', b'original-cache')
+    content = destination.getvalue()
+    with pytest.raises(Blocked, match='invalid_zip'):
+        zip_entries(content)
+    entries = zip_entries(content, allow_bytecode=True)
+    manifest = dict(manifest, artifact_origin='verified-deployed-seed', zip_sha256=sha256(content),
+                    files=entries, tree_sha256=sha256(canonical(entries)))
+    verify_artifact(content, manifest)
+    with pytest.raises(Blocked, match='invalid_zip'):
+        verify_artifact(content, dict(manifest, artifact_origin='ci-build'))

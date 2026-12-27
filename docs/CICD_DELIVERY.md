@@ -251,3 +251,17 @@ changes. Keep delivery disabled until the external rule and both positive and
 negative permission tests pass. Direct scoped CloudFormation updates preserve
 the executor restriction. Review the private candidate diff for replacement
 risk before approving.
+
+## Phase 4 baseline compatibility
+
+The original deployed earnings ZIP includes historical Python bytecode caches.
+Installer verification preserves its exact bytes and verifies the live checksum,
+application source parity and native imports. Only `verified-deployed-seed`
+artifacts permit those caches; ordinary CI artifacts still reject bytecode.
+The seed is retained as original emergency evidence, not rebuilt as a substitute.
+
+SNS reports subscriptions managed by separate resources or consumer stacks as
+aggregate topic drift. Drift checks inspect topics separately: only added
+aggregate subscriptions are allowed when the topic defines no inline subscriptions.
+Topic setting changes, removed subscriptions and changes to every owned standalone
+subscription remain blocking. Deployment does not delete downstream subscriptions.
