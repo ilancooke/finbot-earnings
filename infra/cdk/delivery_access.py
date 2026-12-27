@@ -103,7 +103,7 @@ class DeliveryAccessStack(Stack):
                 allow(identity, read_actions, read_resources)
         role_arns = [worker_role] + [r.role_arn for r in roles.values()] + [r.role_arn for r in executors.values()]
         for kind, role in roles.items():
-            sdk(role, ["cloudformation:DescribeStacks", "cloudformation:GetTemplate", "cloudformation:ListStackResources",
+            sdk(role, ["cloudformation:DescribeStacks", "cloudformation:DescribeStackResourceDrifts", "cloudformation:GetTemplate", "cloudformation:ListStackResources",
                        "cloudformation:DetectStackDrift", "cloudformation:DetectStackResourceDrift"], [stack_arn])
             sdk(role, ["cloudformation:DescribeStackDriftDetectionStatus"], ["*"])
             sdk(role, ["lambda:GetAlias", "lambda:GetFunctionConfiguration"], [worker_arn, worker_arn + ":*"])

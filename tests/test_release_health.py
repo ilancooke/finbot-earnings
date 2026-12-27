@@ -90,6 +90,8 @@ def test_drift_rejects_changed_or_incomplete_diagnostics(config):
         stub.add_response("describe_stack_drift_detection_status", dict(StackId="stack-id", StackDriftDetectionId="drift-id",
             StackDriftStatus="DRIFTED", DetectionStatus="DETECTION_COMPLETE", Timestamp=datetime(2026,12,1,tzinfo=timezone.utc)),
             {"StackDriftDetectionId": "drift-id"})
+        stub.add_response("describe_stack_resource_drifts", {"StackResourceDrifts": []},
+            {"StackName": config["stack"], "StackResourceDriftStatusFilters": ["MODIFIED", "DELETED"]})
         with pytest.raises(Blocked, match="unexplained_drift"): aws.drift(sleep=lambda _: None)
 
 
@@ -145,16 +147,16 @@ def test_drift_preserves_separately_managed_subscriptions_only(config, status, p
     aws.cf.get_template.return_value = {'TemplateBody': {'Resources': {
         'Topic': topic, 'OwnedSubscription': {'Type': 'AWS::SNS::Subscription'},
         'Secret': {'Type': 'AWS::SecretsManager::Secret'}}}}
-    aws.cf.detect_stack_resource_drift.return_value = {'StackResourceDrift': {
-        'StackResourceDriftStatus': status,
-        'PropertyDifferences': [] if not path else [{'PropertyPath': path, 'DifferenceType': change}]}}
+    aws.cf.describe_stack_resource_drifts.return_value = {'StackResourceDrifts': [{
+        'LogicalResourceId': 'Topic', 'ResourceType': 'AWS::SNS::Topic', 'StackResourceDriftStatus': status,
+        'PropertyDifferences': [] if not path else [{'PropertyPath': path, 'DifferenceType': change}]}]}
     aws.cf.detect_stack_drift.return_value = {'StackDriftDetectionId': 'checked'}
     aws.cf.describe_stack_drift_detection_status.return_value = {
-        'DetectionStatus': 'DETECTION_COMPLETE', 'StackDriftStatus': 'IN_SYNC'}
+        'DetectionStatus': 'DETECTION_COMPLETE', 'StackDriftStatus': 'IN_SYNC' if status == 'IN_SYNC' else 'DRIFTED'}
     if allowed:
         aws.drift(sleep=lambda _: None)
-        aws.cf.detect_stack_drift.assert_called_once_with(StackName=config['stack'], LogicalResourceIds=['OwnedSubscription'])
+        aws.cf.detect_stack_drift.assert_called_once_with(StackName=config['stack'], LogicalResourceIds=['OwnedSubscription', 'Topic'])
     else:
         with pytest.raises(Blocked, match='unexplained_drift'):
             aws.drift(sleep=lambda _: None)
-        aws.cf.detect_stack_drift.assert_not_called()
+        aws.cf.detect_stack_drift.assert_called_once()

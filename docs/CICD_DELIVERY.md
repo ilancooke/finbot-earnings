@@ -261,7 +261,7 @@ artifacts permit those caches; ordinary CI artifacts still reject bytecode.
 The seed is retained as original emergency evidence, not rebuilt as a substitute.
 
 SNS reports subscriptions managed by separate resources or consumer stacks as
-aggregate topic drift. Drift checks inspect topics separately: only added
+aggregate topic drift. Drift checks inspect resource differences: only added
 aggregate subscriptions are allowed when the topic defines no inline subscriptions.
 Topic setting changes, removed subscriptions and changes to every owned standalone
 subscription remain blocking. Deployment does not delete downstream subscriptions.
