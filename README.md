@@ -1,19 +1,15 @@
 # finbot-earnings
 
-[Phase 3.5 retry and recovery](docs/RELEASE_RUNBOOK.md#release-retry-and-evidence-repair)
-is prepared locally. After activation, push to main for routine changes and
-use GitHub Actions for approvals, retries and compatible rollback.
+The production pipeline is installed and enabled. For routine application changes,
+push to main and watch **CI** test, build and deploy the exact verified ZIP.
+Infrastructure or settings changes require review of the private plan and GitHub
+approval. [Retry and compatible rollback](docs/RELEASE_RUNBOOK.md) use GitHub Actions.
 
-**Status: the production worker is deployed with queue consumption enabled.**
-See the [release runbook](docs/RELEASE_RUNBOOK.md) for deployment and recovery
-records, and the [roadmap](ROADMAP.md#current-checkpoint) for current work.
-
-Phase 2 delivery automation is implemented locally and remains disabled pending
-separately reviewed installation. After rollout, successful main CI starts a
-private plan and deploys its exact tested ZIP. Infrastructure/settings changes
-require GitHub approval; automatic code releases additionally require proven
-restricted CloudFormation permissions. See [delivery setup](docs/CICD_DELIVERY.md)
-and the [operator runbook](docs/RELEASE_RUNBOOK.md).
+**The production worker and queue consumption remain enabled.** Deployment preserves
+the fiscal configuration, provider references, event contracts and saved history.
+The independent protection App requires a separately approved revision for changes
+to deployment tooling. See [delivery setup](docs/CICD_DELIVERY.md) and the
+[operator runbook](docs/RELEASE_RUNBOOK.md).
 
 The phase-0 inspection verified that discovery timestamp passthrough and complete
 6-K capacity configuration `eps-openai-luna-v7-v3` were already deployed. Optional

@@ -1,13 +1,14 @@
 # Production delivery and recovery
 
-Phase 2 is implemented locally. **New delivery is disabled until separately
-reviewed installation.** No workflow has been published, GitHub gate changed,
-AWS resource changed or production job replayed by this implementation. Historical
-release evidence and emergency references are preserved in
-[RELEASE_HISTORY.md](RELEASE_HISTORY.md). The existing protected procedure remains
-in force until migration; do not use historical setup commands to install this change.
+The earnings pipeline is installed and enabled following the authorized Phase 4
+rollout. Routine source changes deploy automatically after CI; infrastructure and
+settings changes retain owner approval. The restricted application role passed an
+actual CloudFormation code update and permission-denial qualification. Its private
+immutable authorization proof is bound to the installed access fingerprint.
+Historical launch and emergency references remain in
+[RELEASE_HISTORY.md](RELEASE_HISTORY.md); do not repeat those setup operations.
 
-## Normal release after installation
+## Normal release
 
 | Change | Operator action | Pipeline behavior |
 | --- | --- | --- |
@@ -17,9 +18,12 @@ in force until migration; do not use historical setup commands to install this c
 | Retry a failed delivery | Run **Production delivery coordinator** on main and enter the CI run ID | Reuse its passed check artifact with current main tools and a fresh plan |
 | Compatible rollback | Run **Roll back application** on main and enter a successful release ID | Restore retained code with current tools and current settings |
 
-Automatic code releases require an installed and verified restricted executor.
-Until then, code changes go through `production-infrastructure` review. Missing or
-false `EARNINGS_DELIVERY_ENABLED` disables automatic, retry and rollback paths.
+Automatic code releases use the verified restricted executor. An access-policy
+change invalidates the authorization proof and blocks release until requalified.
+The independent protection App must approve deployment tooling before a protected
+job starts; routine source changes pass against its separately administered pin.
+Missing or false `EARNINGS_DELIVERY_ENABLED` disables new delivery, retry and rollback
+jobs; it does not pause queue consumption or cancel an active deployment.
 No workstation build, SHA copying or CLI deployment is needed for normal releases.
 
 CI is credential-free and uses synthetic configuration. It publishes only the

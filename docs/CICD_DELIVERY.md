@@ -1,10 +1,13 @@
 # Earnings delivery implementation and installation boundary
 
-Phase 0 inspected production on 2026-12-26 America/Phoenix. Phase 2 implements
-local workflows, tooling, access resources and offline verification. **No live
-installation, publication or activation has occurred.** The phase-0 specification
-in `infra/delivery/phase0-setup.json` remains a proposal, not standing authorization.
-The existing protected production release policy remains in force until migration.
+The pipeline is installed and enabled after the separately authorized Phase 4
+rollout. Routine main pushes deploy their exact native-tested CI ZIP through the
+restricted application executor. Infrastructure/settings changes retain owner
+review. The original production ZIP is privately archived, the legacy deployment
+identities are retired with explicit deny policies, and all three main-only
+environments require the independent protection App with administrator bypass off.
+Fresh installations still default off; the original phase-0 setup specification
+remains a historical proposal, not standing cloud authorization.
 
 ## Verified baseline and preserved behavior
 
@@ -265,3 +268,19 @@ aggregate topic drift. Drift checks inspect resource differences: only added
 aggregate subscriptions are allowed when the topic defines no inline subscriptions.
 Topic setting changes, removed subscriptions and changes to every owned standalone
 subscription remain blocking. Deployment does not delete downstream subscriptions.
+
+## Installed qualification and independent approval
+
+The one-time **Qualify restricted application delivery** workflow requires owner
+review and automatic mode off. It updates only the code location of the same
+verified bytes using the actual application identity, checks the denied privilege
+paths and records unchanged configuration and consumption. It does not invoke the
+worker, call a model, read a queue, replay work or send a test event.
+
+An administrator then verifies the exact GitHub gates and independent App,
+retains immutable qualification and authorization evidence, and pins its object
+version/SHA and current access fingerprint in all protected bindings. The service
+roles cannot write authorization evidence. A changed access fingerprint blocks
+release; never replace evidence checks with permission simulation alone.
+Deployment tooling changes need independent review of a specific revision outside
+the candidate workflow. Do not remove the App rule to force a release through.
