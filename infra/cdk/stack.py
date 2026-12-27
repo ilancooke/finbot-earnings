@@ -1,14 +1,16 @@
-from aws_cdk import ArnFormat, CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import ArnFormat, CfnOutput, DefaultStackSynthesizer, Duration, RemovalPolicy, Stack
 from aws_cdk import aws_cloudwatch as cw, aws_cloudwatch_actions as actions, aws_dynamodb as ddb
 from aws_cdk import aws_iam as iam, aws_lambda as function, aws_lambda_event_sources as events
 from aws_cdk import aws_logs as logs, aws_sns as sns, aws_sqs as sqs
-from aws_cdk import aws_secretsmanager as secrets
+from aws_cdk import aws_secretsmanager as secrets, aws_s3 as s3
 
 from .settings import Settings
 
 
 class EarningsStack(Stack):
-    def __init__(self, scope, construct_id, *, settings: Settings, asset_path, **kwargs):
+    def __init__(self, scope, construct_id, *, settings: Settings, asset_path=None, asset_location=None, code_sha256=None, runtime_boundary_arn=None, **kwargs):
+        if asset_location:
+            kwargs.setdefault("synthesizer", DefaultStackSynthesizer(generate_bootstrap_version_rule=False))
         super().__init__(scope, construct_id, termination_protection=True, **kwargs)
         prefix = settings.stack_name
         table = ddb.Table(self, "Processing", table_name=prefix, partition_key=ddb.Attribute(name="pk", type=ddb.AttributeType.STRING),
@@ -58,7 +60,8 @@ class EarningsStack(Stack):
                             topic_arn=alarms.topic_arn)
         group = logs.LogGroup(self, "Logs", log_group_name="/finbot/" + prefix,
                               retention=logs.RetentionDays.ONE_MONTH, removal_policy=RemovalPolicy.RETAIN)
-        role = iam.Role(self, "WorkerRole", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"))
+        role = iam.Role(self, "WorkerRole", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+            permissions_boundary=iam.ManagedPolicy.from_managed_policy_arn(self, "RuntimeBoundary", runtime_boundary_arn) if runtime_boundary_arn else None)
         group.grant_write(role)
         role.add_to_policy(iam.PolicyStatement(actions=["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem",
             "dynamodb:ConditionCheckItem", "dynamodb:DeleteItem", "dynamodb:Query"], resources=[table.table_arn]))
@@ -83,8 +86,10 @@ class EarningsStack(Stack):
         if settings.source_kms_key_arn:
             recovery_policy.add_statements(iam.PolicyStatement(actions=["kms:Decrypt"], resources=[settings.source_kms_key_arn],
                 conditions={"StringEquals": {"kms:ViaService": f"s3.{settings.region}.amazonaws.com"}}))
+        code = (function.Code.from_bucket(s3.Bucket.from_bucket_name(self, "ReleaseArchive", asset_location["S3Bucket"]),
+            asset_location["S3Key"], object_version=asset_location["S3ObjectVersion"]) if asset_location else function.Code.from_asset(str(asset_path)))
         worker = function.Function(self, "Worker", function_name=prefix, runtime=function.Runtime.PYTHON_3_13,
-            architecture=function.Architecture.X86_64, code=function.Code.from_asset(str(asset_path)), role=role,
+            architecture=function.Architecture.X86_64, code=code, role=role,
             handler="finbot_earnings.processing.lambda_handler.handler", timeout=Duration.seconds(300), memory_size=1024,
             logging_format=function.LoggingFormat.JSON, log_group=group,
             application_log_level_v2=function.ApplicationLogLevel.INFO,
@@ -95,6 +100,9 @@ class EarningsStack(Stack):
                 "EARNINGS_FISCAL_CONFIG_SHA256": settings.fiscal_config_sha256,
                 "EARNINGS_OPENAI_SECRET_ARN": secret.ref})
         output.grant_publish(role)
+        if code_sha256:
+            worker.invalidate_version_based_on(code_sha256)
+            worker.current_version.node.default_child.add_property_override("CodeSha256", code_sha256)
         alias = function.Alias(self, "Production", alias_name="production", version=worker.current_version)
         alias.add_event_source(events.SqsEventSource(queue, batch_size=1, report_batch_item_failures=True,
                                                      max_concurrency=2, enabled=settings.consumption_enabled))

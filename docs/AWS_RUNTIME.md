@@ -55,7 +55,7 @@ compatibility first, then the matching earnings code and digest pin through the
 reviewed workflow. Preserve enabled consumption, existing resources and saved
 work. The production alias is active and its SQS mapping remains Enabled.
 Exact deployment identifiers and verification results are recorded in the
-[release runbook](RELEASE_RUNBOOK.md#verified-audit-only-release-and-recovery--2026-12-06-phoenix).
+[release runbook](RELEASE_HISTORY.md#verified-audit-only-release-and-recovery--2026-12-06-phoenix).
 The fiscal path does not interpret legacy `EARNINGS_EXTRACTION_CONFIG` as its
 configuration. CDK now supplies the digest and dedicated secret ARN. The direct smoke verifies provider access; user-reported model limits and
 activation readiness are recorded in RELEASE_EVIDENCE.
@@ -108,7 +108,7 @@ output topic name for infrastructure compatibility; its payload is `earnings.ext
 No old EPS records are migrated or republished.
 
 `Settings` rejects legacy model overrides and requires the packaged fiscal digest,
-earnings-owned secret name and approved email. `OpenAIProjectKey` creates a retained
+earnings-owned secret name and a valid configured alarm email (changes require review). `OpenAIProjectKey` creates a retained
 empty secret, with no SecretString/random value in the template. It uses the service
 managed key; the worker only gets GetSecretValue for its exact ARN. Optional source
 KMS decrypt remains scoped to the configured key and S3 service. Bedrock access is
@@ -138,33 +138,38 @@ No spending alarms, caps or application funding automation are implemented.
 
 ## Packaging and release verification
 
-Only the fiscal filing consumer runs in Lambda. Evaluation, acquisition and legacy
-Nova paths remain removed. requirements-lambda.txt pins the complete runtime closure;
-seven frozen fiscal pins are unchanged. build_lambda.py uses Linux x86_64 binary
-wheels with no dependency resolution; --verify-target checks asset-only imports,
-frozen identities, HTML and native JPEG/PNG/GIF decoding on the hosted Linux
-x86_64/Python 3.13 CI runner, with network access blocked by the check. The asset
-config must match the current committed deployment pin; no historical digest is
-hardcoded. CI requires that check; no Docker runtime is used. Source/dependency changes
-require rebuilding before synthesis. See the runbook for commands.
+The filing consumer remains Python 3.13/x86_64. `requirements-lambda.txt` pins the
+runtime closure; `requirements-dev.txt` pins delivery tooling. `build_lambda.py`
+retains its safe generated-directory marker and builds Linux binary wheels without
+Docker. It also creates a deterministic ZIP, per-file/ZIP/tree/runtime-lock hashes,
+source/run/attempt provenance and frozen fiscal configuration identity.
 
-CI packages the cloud assembly with its staged Lambda asset and distributions.
-release-manifest.json records source commit/dirty status, asset/assembly hashes,
-fiscal config/digest and consumption state. verify_release rejects dirty sources,
-wrong commits/hashes and asset/template/configuration/consumption inconsistencies.
-A local uncommitted manifest is a preview, never a successful-CI release.
+`scripts.validate_release` verifies and extracts that exact ZIP, then runs the
+existing asset-only native import/config/schema/HTML/JPEG/PNG/GIF check with isolated
+Python and networking blocked. `--existing-deployment` verifies original deployed
+ZIP bytes for installer seeding; it does not rebuild them or invent original CI
+provenance. Workstation checks do not claim to execute Linux native extensions.
 
-Deploy selects successful push CI for the exact main SHA, verifies the downloaded
-assembly, and shows its template diff/manifest. Preflight verifies the production
-environment has required reviewers and exactly the main branch rule. The protected
-environment gates apply of the same artifact. No rebuild occurs during deployment.
-The separate access_app.py prepares earnings-only OIDC roles using the verified
-GitHub immutable subject; it does not change producer access or apply itself.
+PR/main CI synthesize only `config.example.json` and publish only application ZIP
+and manifest. `FINBOT_EARNINGS_CONFIG` is now mandatory for manual synthesis; the
+old tracked `config.prod.json` is historical and no longer a default. New production
+settings live in protected GitHub environment secrets or ignored `*.local.json`.
+The default recipient is no longer hardcoded in validation: the exact protected
+recipient remains in the reviewed template and any change blocks ordinary delivery.
+No recipient change is made by this implementation.
 
-First deployment starts disabled, then secret/provider/email checks and controlled
-smoke precede backlog review and a protected enabled release. Routine updates preserve
-consumption state. A completed milestone requires enabled SQS-triggered extraction
-and actual inspection receipt. All these rollout checks passed, including live
-duplicate reuse. Keep the committed enabled state in ordinary releases. Exact prerequisites,
-operator commands, secure setup, replay, pause and rollback are in the
-[release runbook](RELEASE_RUNBOOK.md).
+Trusted-main planning synthesizes a private assembly using the verified versioned
+S3 ZIP, exact fiscal pin and runtime permissions boundary. Apply consumes this
+reviewed target without rebuilding. `scripts.release_manifest`/`verify_release`
+remain available for historical assembly evidence; current delivery uses
+`release_core`, `release_aws` and `release` instead. The production alias and SQS
+mapping keep their logical identities, concurrency two, batch one and existing
+consumption state. Retained versions include a code checksum expectation.
+
+Separate planning/application/infrastructure OIDC identities and two constrained
+CloudFormation executors replace the old generic-bootstrap assumption during the
+separately authorized installation. The access/archive stack is administered outside
+the application pipeline. Automatic code mode remains false until real provider
+success and negative permissions checks are proven. See [CICD_DELIVERY.md](CICD_DELIVERY.md)
+for boundaries and [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) for normal operations.
+Historical activation/provider/recovery evidence is in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).

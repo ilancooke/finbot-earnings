@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import zipfile
 import platform
 from pathlib import Path
 import shutil
@@ -53,9 +55,49 @@ def verify_target(output):
     if (sys.platform != "linux" or platform.machine() != "x86_64"
             or sys.version_info[:2] != (3, 13)):
         raise ValueError("Target verification requires Linux x86_64 Python 3.13; run it in CI")
-    expected = json.loads((ROOT / "infra/cdk/config.prod.json").read_text())["fiscal_config_sha256"]
+    from finbot_earnings.processing.fiscal.config import digest, load_config
+    expected = digest(load_config())
     subprocess.run([sys.executable, "-I", "-S", str(ROOT / "scripts/check_lambda_asset.py"),
                     str(Path(output).resolve()), expected], check=True)
+
+
+def sha256(value):
+    return hashlib.sha256(value).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False, ensure_ascii=False).encode()
+
+
+def file_entries(directory):
+    result = []
+    for path in sorted(Path(directory).rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Asset symlinks are forbidden")
+        if path.is_file():
+            content = path.read_bytes()
+            result.append(dict(path=path.relative_to(directory).as_posix(), sha256=sha256(content), size_bytes=len(content)))
+    return sorted(result, key=lambda entry: entry["path"])
+
+
+def zip_asset(directory, destination):
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for entry in file_entries(directory):
+            info = zipfile.ZipInfo(entry["path"], date_time=(2020, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, (Path(directory) / entry["path"]).read_bytes())
+
+
+def record(directory, destination, *, commit, run_id, run_attempt, source_dirty):
+    entries = file_entries(directory)
+    from finbot_earnings.processing.fiscal.config import digest, load_config
+    return dict(schema_version=1, artifact_origin="ci-build", commit=commit, run_id=str(run_id), run_attempt=str(run_attempt),
+        source_dirty=source_dirty, fiscal_config_sha256=digest(load_config()), runtime="python3.13", architecture="x86_64", platform="manylinux_2_28_x86_64",
+        compatibility="earnings-processing-v2", zip_sha256=sha256(Path(destination).read_bytes()),
+        tree_sha256=sha256(canonical(entries)),
+        runtime_lock_sha256=sha256((ROOT / "requirements-lambda.txt").read_bytes()), files=entries)
 
 
 def main():
@@ -66,7 +108,14 @@ def main():
     result = build(args.output)
     if args.verify_target:
         verify_target(args.output)
-    print(json.dumps(result, indent=2))
+    destination = args.output.parent / "lambda.zip"
+    zip_asset(args.output, destination)
+    manifest = record(args.output, destination,
+        commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        run_id=os.environ.get("GITHUB_RUN_ID", "local"), run_attempt=os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
+        source_dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)))
+    (args.output.parent / "asset-manifest.json").write_bytes(canonical(manifest) + b"\n")
+    print("Lambda ZIP and attributable manifest built; native validation is required before delivery.")
 
 
 if __name__ == "__main__":

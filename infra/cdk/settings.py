@@ -40,8 +40,8 @@ class Settings:
             raise ValueError("Release must use the frozen fiscal configuration")
         if value["openai_secret_name"] != value["stack_name"] + "/openai-project-key":
             raise ValueError("Use the dedicated earnings secret name")
-        if value["alarm_email"] != "ilancooke@gmail.com":
-            raise ValueError("Use the approved alarm recipient")
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value["alarm_email"]):
+            raise ValueError("Invalid alarm recipient")
         kms = value.get("source_kms_key_arn")
         if kms is not None and not re.fullmatch(r"arn:aws:kms:[a-z0-9-]+:\d{12}:key/[a-f0-9-]+", kms):
             raise ValueError("Invalid source KMS key ARN")

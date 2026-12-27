@@ -1,0 +1,19 @@
+{
+  "account": "123456789012",
+  "region": "us-east-1",
+  "stack": "finbot-earnings-prod",
+  "archive_bucket": "finbot-earnings-releases-example",
+  "worker_role_arn": "arn:aws:iam::123456789012:role/finbot-earnings-prod-WorkerRoleEXAMPLE",
+  "mapping_uuid": "00000000-0000-4000-8000-000000000000",
+  "legacy_asset_arn": "arn:aws:s3:::example-private-bootstrap/existing-earnings.zip",
+  "source_subscription_arn": "arn:aws:sns:us-east-1:123456789012:example-filing-ready:00000000-0000-4000-8000-000000000001",
+  "email_subscription_arn": "arn:aws:sns:us-east-1:123456789012:finbot-earnings-prod-alarms:00000000-0000-4000-8000-000000000002",
+  "output_subscription_arn": "arn:aws:sns:us-east-1:123456789012:finbot-earnings-prod-validated:00000000-0000-4000-8000-000000000003",
+  "source_bucket": "example-source-documents",
+  "provider_secret_arn": "arn:aws:secretsmanager:us-east-1:123456789012:secret:finbot-earnings-prod/openai-project-key-ABCDEF",
+  "operator_policy_arns": [
+    "arn:aws:iam::123456789012:policy/finbot-earnings-prod-OperatorInspectionEXAMPLE",
+    "arn:aws:iam::123456789012:policy/finbot-earnings-prod-OperatorRecoveryEXAMPLE"
+  ],
+  "source_kms_key_arn": null
+}

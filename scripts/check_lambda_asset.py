@@ -1,10 +1,13 @@
 """Offline native Linux/Python 3.13 check, with only asset imports."""
 import io
+import platform
 from pathlib import Path
 import sys
 
 
 def main():
+    if sys.platform != "linux" or platform.machine() != "x86_64" or sys.version_info[:2] != (3, 13):
+        raise ValueError("Native verification requires Linux x86_64 Python 3.13")
     asset = Path(sys.argv[1]).resolve()
     sys.path.insert(0, str(asset))
     # No credentials, sockets or service clients are needed.
@@ -23,12 +26,13 @@ def main():
     import rpds
     from PIL import Image
     from finbot_earnings.processing import lambda_handler, fiscal_runtime
-    from finbot_earnings.processing.fiscal.config import digest, load_config
+    from finbot_earnings.processing.fiscal.config import digest, load_config, local_schema
     from finbot_earnings.processing.fiscal.html_text import plain_text_preview
     for module in (boto3, html5lib, httpx, jsonschema, openai, pydantic_core, jiter, rpds, Image,
                    lambda_handler, fiscal_runtime):
         assert Path(module.__file__).resolve().is_relative_to(asset), module.__name__
     assert digest(load_config()) == sys.argv[2], "Packaged config differs from the deployment config"
+    jsonschema.Draft202012Validator.check_schema(local_schema())
     for format in ("JPEG", "PNG", "GIF"):
         data = io.BytesIO()
         Image.new("RGB", (3, 2), "red").save(data, format=format)

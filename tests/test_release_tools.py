@@ -76,7 +76,8 @@ def test_native_target_check_uses_asset_only_imports_and_current_deployment_pin(
     monkeypatch.setattr(build_lambda.subprocess, 'run', lambda args, **kwargs: calls.append((args, kwargs)))
     verify_target(tmp_path)
     args, options = calls[0]
-    expected = json.loads((ROOT / 'infra/cdk/config.prod.json').read_text())['fiscal_config_sha256']
+    from finbot_earnings.processing.fiscal.config import digest, load_config
+    expected = digest(load_config())
     assert args == [build_lambda.sys.executable, '-I', '-S', str(ROOT / 'scripts/check_lambda_asset.py'),
                     str(tmp_path.resolve()), expected]
     assert options == {'check': True}
@@ -136,32 +137,38 @@ def workflow(name):
     return yaml.safe_load((ROOT / ".github/workflows" / name).read_text())
 
 
-def test_ci_has_no_cloud_credentials_and_produces_self_contained_release():
+
+def test_credential_free_ci_builds_once_and_only_publishes_application():
     ci = workflow("ci.yml")
-    assert ci["permissions"] == {"contents": "read"}
     steps = ci["jobs"]["check"]["steps"]
-    assert not any("configure-aws-credentials" in step.get("uses", "") for step in steps)
-    upload = next(step["with"] for step in steps if "upload-artifact" in step.get("uses", ""))
-    assert upload["path"] == "build/release/" and upload["include-hidden-files"]
-    commands = "\n".join(step.get("run", "") for step in steps)
-    assert "python -m pytest" in commands and "npm run synth" in commands
-    assert "cp -R cdk.out build/release/cdk.out" in commands
-    assert "scripts/build_lambda.py --verify-target" in commands
+    assert not any("configure-aws-credentials" in s.get("uses", "") for s in steps)
+    upload = next(s["with"] for s in steps if "upload-artifact" in s.get("uses", ""))
+    assert upload["path"].splitlines() == ["build/lambda.zip", "build/asset-manifest.json"]
+    commands = "\n".join(s.get("run", "") for s in steps)
+    assert commands.count("scripts/build_lambda.py") == 1
+    assert "scripts.validate_release" in commands and "npm run synth -- --quiet" in commands
+    assert ci["jobs"]["check"]["env"]["FINBOT_EARNINGS_CONFIG"].endswith("config.example.json")
+    delivery = ci["jobs"]["delivery"]
+    assert delivery["needs"] == "check" and delivery["uses"] == "./.github/workflows/deploy.yml"
+    assert "github.event_name == 'push'" in delivery["if"] and "EARNINGS_DELIVERY_ENABLED" in delivery["if"]
 
 
-def test_deployment_reuses_ci_artifact_and_requires_review_before_apply():
-    deploy = workflow("deploy.yml")
-    assert deploy["on"] == {"workflow_dispatch": {"inputs": {"commit": {
-        "description": "Full main commit SHA with successful CI (blank uses current main)",
-        "required": False, "type": "string"}}}}
-    assert deploy["concurrency"]["cancel-in-progress"] is False
-    prepare, apply = deploy["jobs"]["prepare"], deploy["jobs"]["deploy"]
-    assert apply["needs"] == "prepare" and apply["environment"] == "production"
-    preparation = "\n".join(step.get("run", "") for step in prepare["steps"])
-    application = "\n".join(step.get("run", "") for step in apply["steps"])
-    assert "gh run download" in preparation and "event=push" in preparation
-    assert 'scripts/select_ci_run.py' in preparation and 'status=success' not in preparation
-    assert "--method template" in preparation and "--app release/cdk.out" in preparation
-    assert "cdk deploy" not in preparation
-    assert "--app release/cdk.out" in application and "build_lambda" not in application
-    assert 'required_reviewers' in preparation and 'deployment-branch-policies' in preparation
+def test_one_coordinator_serializes_automatic_retry_review_and_rollback():
+    deploy, rollback = workflow("deploy.yml"), workflow("rollback.yml")
+    assert "workflow_call" in deploy["on"] and "workflow_dispatch" in deploy["on"]
+    assert deploy["concurrency"] == {"group": "finbot-earnings-production", "cancel-in-progress": False}
+    assert "concurrency" not in rollback
+    assert rollback["jobs"]["rollback"]["uses"] == "./.github/workflows/deploy.yml"
+    prepare, apply = deploy["jobs"]["prepare"], deploy["jobs"]["apply"]
+    assert prepare["environment"] == "production-plan"
+    assert apply["environment"] == "${{ needs.prepare.outputs.environment }}"
+    commands = "\n".join(s.get("run", "") for job in [prepare, apply] for s in job["steps"])
+    assert "build_lambda" not in commands and "cdk deploy" not in commands
+    assert "scripts.release plan" in commands and 'scripts.release "$OPERATION"' in commands and "recover" in str(apply)
+    assert not any("upload-artifact" in s.get("uses", "") for job in [prepare, apply] for s in job["steps"])
+    for name in ("ci.yml", "deploy.yml", "rollback.yml"):
+        import re
+        for job in workflow(name)["jobs"].values():
+            for step in job.get("steps", []):
+                if "uses" in step:
+                    assert re.search(r"@[0-9a-f]{40}$", step["uses"])

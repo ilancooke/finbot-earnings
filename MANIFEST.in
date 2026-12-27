@@ -1,0 +1,13 @@
+include cdk.json package.json package-lock.json requirements-lambda.txt requirements-dev.txt
+include docs/CICD_DELIVERY.md docs/RELEASE_RUNBOOK.md
+recursive-include docs/contracts *.json
+recursive-include infra *.py
+include infra/cdk/config.example.json
+include infra/delivery/phase0-setup.json infra/delivery/setup.example.json infra/delivery/sdk-actions.json
+exclude infra/cdk/config.prod.json
+global-exclude *.local.json
+recursive-include scripts *.py
+recursive-include tests *.py
+include tests/pre_delivery_logical_ids.json
+recursive-include tests/fixtures *.json
+global-exclude __pycache__ *.pyc

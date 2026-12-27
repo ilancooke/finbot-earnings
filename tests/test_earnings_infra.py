@@ -14,7 +14,7 @@ import pytest
 from infra.cdk.settings import Settings
 from infra.cdk.stack import EarningsStack
 
-CONFIG = Path(__file__).resolve().parents[1] / "infra/cdk/config.prod.json"
+CONFIG = Path(__file__).resolve().parents[1] / "infra/cdk/config.example.json"
 
 
 @pytest.fixture
@@ -86,10 +86,10 @@ def test_fiscal_runtime_permissions_and_delivery_policies(template):
 @pytest.mark.parametrize("change", [
     lambda v: v.update(fiscal_config_sha256="0" * 64),
     lambda v: v.update(consumption_enabled="false"),
-    lambda v: v.update(filing_topic_arn="arn:aws:sns:us-west-2:559007813222:other"),
+    lambda v: v.update(filing_topic_arn="arn:aws:sns:us-west-2:123456789012:other"),
     lambda v: v.update(openai_secret_name="shared-key"),
     lambda v: v.update(bedrock_resource_arns=["*"]),
-    lambda v: v.update(alarm_email="other@example.com"),
+    lambda v: v.update(alarm_email="invalid-email"),
 ])
 def test_invalid_activation_or_permissions_rejected(tmp_path, change):
     value = json.loads(CONFIG.read_text())
@@ -118,7 +118,7 @@ def test_empty_secret_operator_access_and_alarm_subscription(template):
     assert secret["DeletionPolicy"] == "Retain"
     assert "SecretString" not in secret["Properties"] and "GenerateSecretString" not in secret["Properties"]
     assert secret["Properties"]["Name"] == Settings.load(CONFIG).openai_secret_name
-    template.has_resource_properties("AWS::SNS::Subscription", {"Protocol": "email", "Endpoint": "ilancooke@gmail.com"})
+    template.has_resource_properties("AWS::SNS::Subscription", {"Protocol": "email", "Endpoint": "operator@example.test"})
     template.has_resource_properties("AWS::SNS::Subscription", {"Protocol": "sqs", "RawMessageDelivery": True})
     policies = template.find_resources("AWS::IAM::ManagedPolicy")
     assert len(policies) == 2
@@ -137,15 +137,3 @@ def test_committed_fiscal_configuration_preserves_enabled_consumption(template):
     assert env["EARNINGS_FISCAL_CONFIG_SHA256"] == settings.fiscal_config_sha256
     assert "EARNINGS_OPENAI_SECRET_ARN" in env
     assert "EARNINGS_EXTRACTION_CONFIG" not in env
-
-
-def test_release_roles_use_verified_immutable_oidc_subjects(tmp_path):
-    from infra.cdk.access_app import ReleaseAccessStack
-    app = App(outdir=str(tmp_path / "access"))
-    t = Template.from_stack(ReleaseAccessStack(app, "access", env=Environment(account="559007813222", region="us-east-1")))
-    roles = t.find_resources("AWS::IAM::Role")
-    subjects = {r["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Condition"]["StringEquals"]["token.actions.githubusercontent.com:sub"] for r in roles.values()}
-    assert subjects == {"repo:ilancooke@8453151/finbot-earnings@1350331204:ref:refs/heads/main",
-                        "repo:ilancooke@8453151/finbot-earnings@1350331204:environment:production"}
-    assert "finbot-filings" not in json.dumps(t.to_json())
-    assert "AdministratorAccess" not in json.dumps(t.to_json())

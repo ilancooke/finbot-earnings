@@ -1,14 +1,25 @@
 # finbot-earnings
 
+[Phase 3.5 retry and recovery](docs/RELEASE_RUNBOOK.md#release-retry-and-evidence-repair)
+is prepared locally. After activation, push to main for routine changes and
+use GitHub Actions for approvals, retries and compatible rollback.
+
 **Status: the production worker is deployed with queue consumption enabled.**
 See the [release runbook](docs/RELEASE_RUNBOOK.md) for deployment and recovery
 records, and the [roadmap](ROADMAP.md#current-checkpoint) for current work.
 
-Prepared discovery timing update: accept optional `FilingReady.discovered_at` and
-preserve it as `earnings.extracted.source.discovered_at` for future notifications.
-It is Finbot's first observation on EDGAR, not SEC publication time. Older inputs
-and saved events remain unchanged. Release notifications, then earnings, then
-filings; no historical replay, extraction rerun or email resend is needed.
+Phase 2 delivery automation is implemented locally and remains disabled pending
+separately reviewed installation. After rollout, successful main CI starts a
+private plan and deploys its exact tested ZIP. Infrastructure/settings changes
+require GitHub approval; automatic code releases additionally require proven
+restricted CloudFormation permissions. See [delivery setup](docs/CICD_DELIVERY.md)
+and the [operator runbook](docs/RELEASE_RUNBOOK.md).
+
+The phase-0 inspection verified that discovery timestamp passthrough and complete
+6-K capacity configuration `eps-openai-luna-v7-v3` were already deployed. Optional
+`FilingReady.discovered_at` is preserved in `earnings.extracted.source.discovered_at`;
+older inputs and saved events remain unchanged. This CI/CD work changes no event,
+extraction, provider, model or recovery behavior.
 
 This package consumes complete stored FilingReady snapshots from `finbot-filings`,
 extracts reported and adjusted diluted EPS, persists all outcomes and publishes
@@ -19,15 +30,13 @@ and golden-data review belong to `finbot-filing-evals`.
 
 ## Extraction and validation
 
-The deployed extractor uses configuration `eps-openai-luna-v7-v2`, prompt
+The deployed extractor uses configuration `eps-openai-luna-v7-v3`, prompt
 `eps-v7` and preparation `filing-html-text-images-v4`. See
 [extractor details](docs/EXTRACTOR.md) for configuration and validation rules.
 
-Prepared configuration `eps-openai-luna-v7-v3` increases complete-package capacity
-to 32 HTML documents and a 1,000,000-token local estimate. The model, prompt,
-preparation format, schemas and acceptance behavior are unchanged. Deploy this
-consumer before the producer enables all-6-K acquisition; see the
-[release procedure](docs/RELEASE_RUNBOOK.md#complete-6-k-capacity-release-prepared).
+The current complete-package capacity is 32 HTML documents and a 1,000,000-token
+local estimate. Historical preparation and rollout evidence remain in the
+[release history](docs/RELEASE_HISTORY.md).
 
 Combined reports are processed in one model request. Supporting quotes, the exact
 model response and source metadata are retained for audits. Financial evidence
@@ -108,7 +117,7 @@ commits outcome plus event/publication intent atomically. The new contract is
 - New `earnings-work:v2`, `earnings-processing:v2` and `EPS2#` storage namespaces
   preserve legacy jobs/events without migration, merging or automatic republication.
 
-Prepared `eps-openai-luna-v7-v3` bounds: 32 HTML, 64 images, 16 MiB per HTML,
+Current `eps-openai-luna-v7-v3` bounds: 32 HTML, 64 images, 16 MiB per HTML,
 64 MiB total source, 2 MiB prepared text, 8 MiB/image, 48 MiB total images,
 16 million pixels/8,192 longest-side pixels per image, 96 MiB encoded request,
 1,000,000 locally estimated tokens, 2 MiB native response and 64 KiB extraction.
@@ -155,8 +164,8 @@ With the saved baseline available, the read-only parity audit can also be rerun:
 ```
 
 It checks saved artifacts and replays all 50 native responses over mocked HTTP;
-no credentials, provider calls, scoring or operational writes. The full offline
-suite passes 180 tests. See the parity document for fingerprints and limitations.
+no credentials, provider calls, scoring or operational writes. Run the full offline suite for the current implementation; historical launch test
+counts describe their original checkpoints. See the parity document for fingerprints and limitations.
 
 After updating an existing checkout, reinstall with the setup command above to
 refresh entry points and remove the retired `earnings` / `earnings-eval` scripts.
@@ -224,17 +233,13 @@ enabled SQS-triggered delivery and duplicate reuse are verified separately in
 Milestone 6. No new 20-filing
 campaign or automatic paid 50-case rerun is required.
 
-Target release: account `559007813222`, `us-east-1`, stack `finbot-earnings-prod`,
-existing producer topic/bucket, new dedicated provider secret, earnings-owned
-14-day output inspection queue and alarm email `ilancooke@gmail.com`. Protected
-activation Deploy **40411219737** succeeded for main commit
-`3e1949bf5047862698be7c3650463f498c30993f`; fresh SQS-triggered delivery and duplicate
-reuse passed. Successful CI builds the exact release artifact;
-review its infrastructure diff and use protected GitHub production approval.
-First deployment starts briefly disabled, then backlog checks precede activation.
-Routine updates preserve consumption state. Process all retained queued messages;
-no automatic historical S3 backfill. Completion requires a real enabled
-queue-triggered EPS event received in inspection SQS, beyond SNS acknowledgment.
+Production runs in `us-east-1`, stack `finbot-earnings-prod`. Account, upstream
+resources, provider secret references and operational contact remain in protected
+deployment settings. The production worker is already activated: routine updates
+preserve its configured consumption state, fiscal pin and saved history. CI/CD
+installation does not repeat the original disabled launch, smoke tests, subscription
+confirmation or recovery runs. Historical evidence is in
+[RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md).
 
 Scoped API tests share USD 5 cumulatively. HON direct and TSM queue tests used an
 estimated **USD 0.008010475** with complete usage; **USD 4.991989525** estimated

@@ -1,145 +1,134 @@
-name: Deploy
-
+name: Production delivery coordinator
 'on':
   workflow_dispatch:
     inputs:
-      commit:
-        description: Full main commit SHA with successful CI (blank uses current main)
-        required: false
+      recover_release:
+        description: Repair evidence only for a previously started release ID (leave CI run blank)
         type: string
-
+        required: false
+      ci_run:
+        description: CI run for current main whose check job passed (retry only)
+        type: string
+        required: false
+  workflow_call:
+    inputs:
+      ci_artifact:
+        type: string
+        default: ''
+      rollback_release:
+        description: Retained successful release, blank for this run's CI artifact
+        type: string
+        default: ''
+# One lock spans planning, approval, apply and verification, including rollback.
 concurrency:
   group: finbot-earnings-production
   cancel-in-progress: false
-
 permissions:
   contents: read
-
 jobs:
   prepare:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    if: (inputs.recover_release == '' || inputs.ci_run == '') && github.ref == 'refs/heads/main' && vars.EARNINGS_DELIVERY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production-plan
     permissions:
       contents: read
       actions: read
       id-token: write
     outputs:
-      commit: ${{ steps.release.outputs.commit }}
-      region: ${{ steps.release.outputs.region }}
-      stack: ${{ steps.release.outputs.stack }}
+      route: ${{ steps.plan.outputs.route }}
+      environment: ${{ steps.plan.outputs.environment }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+      candidate_version: ${{ steps.plan.outputs.candidate_version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - name: Select successful main CI artifact
-        id: release
-        env:
-          REQUESTED_COMMIT: ${{ inputs.commit }}
-          DISPATCH_SHA: ${{ github.sha }}
-          DISPATCH_REF: ${{ github.ref }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          test "$DISPATCH_REF" = refs/heads/main
-          gh api "repos/$GH_REPO/environments/production" > /tmp/earnings-production-environment.json
-          jq -e 'any(.protection_rules[]; .type == "required_reviewers" and (.reviewers | length > 0)) and .deployment_branch_policy.custom_branch_policies == true' /tmp/earnings-production-environment.json
-          gh api "repos/$GH_REPO/environments/production/deployment-branch-policies" \
-            --jq '.branch_policies | map({name,type})' > /tmp/earnings-production-branches.json
-          jq -e '. == [{"name":"main","type":"branch"}]' /tmp/earnings-production-branches.json
-          commit="${REQUESTED_COMMIT:-$DISPATCH_SHA}"
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
-          git merge-base --is-ancestor "$commit" origin/main
-          # GitHub can return no runs with a status filter despite a successful
-          # run. Validate commit, branch, event, workflow and success locally.
-          gh api --method GET "repos/$GH_REPO/actions/workflows/ci.yml/runs" \
-            -f head_sha="$commit" -f branch=main -f event=push -f per_page=100 \
-            > /tmp/earnings-ci-runs.json
-          run_id=$(python3 scripts/select_ci_run.py /tmp/earnings-ci-runs.json "$commit")
-          gh run download "$run_id" --name "earnings-release-$commit" --dir release
-          jq -e --arg commit "$commit" '.commit == $commit' release/release-manifest.json
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "region=$(jq -r .region release/release-manifest.json)" >> "$GITHUB_OUTPUT"
-          echo "stack=$(jq -r .stack_name release/release-manifest.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          ref: ${{ steps.release.outputs.commit }}
-          path: tools
-      - name: Verify CI assembly checksum
-        env:
-          EXPECTED_COMMIT: ${{ steps.release.outputs.commit }}
-        working-directory: tools
-        run: python3 -m scripts.verify_release ../release --commit "$EXPECTED_COMMIT"
-      - uses: actions/setup-node@v7
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: tools/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-        working-directory: tools
-      - uses: aws-actions/configure-aws-credentials@v6.3.0
-        with:
-          role-to-assume: ${{ vars.EARNINGS_PLAN_ROLE_ARN }}
-          aws-region: ${{ steps.release.outputs.region }}
-      - name: Read-only infrastructure diff
-        env:
-          STACK: ${{ steps.release.outputs.stack }}
-          CDK_DISABLE_CLI_TELEMETRY: '1'
+      - name: Install current delivery tools
         run: |
-          tools/node_modules/.bin/cdk diff "$STACK" --app release/cdk.out --method template --fail-on never --no-lookups --no-color 2>&1 | tee release/cdk-diff.txt
-          {
-            echo '### Reviewed release'
-            cat release/release-manifest.json
-            echo '### Infrastructure diff'
-            cat release/cdk-diff.txt
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip install --no-deps -e .
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Resolve exact tested CI artifact
+        if: inputs.rollback_release == '' && inputs.recover_release == ''
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VALIDATED_ARTIFACT: ${{ inputs.ci_artifact }}
+          REQUESTED_CI_RUN: ${{ inputs.ci_run }}
+        run: .venv/bin/python -m scripts.select_artifact
+      - if: inputs.rollback_release == '' && inputs.recover_release == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: reviewed-release-${{ github.run_id }}
-          path: release/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 30
-  deploy:
+          name: earnings-application-${{ steps.source.outputs.run_id }}-${{ steps.source.outputs.run_attempt }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/earnings-application
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.EARNINGS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+          role-session-name: earnings-plan-${{ github.run_id }}
+      - name: Prepare private plan and sanitized review summary
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          EARNINGS_CONFIG_JSON: ${{ secrets.EARNINGS_CONFIG_JSON }}
+          EARNINGS_DELIVERY_BINDINGS: ${{ secrets.EARNINGS_DELIVERY_BINDINGS }}
+          RECOVER_RELEASE: ${{ inputs.recover_release }}
+          ROLLBACK_RELEASE: ${{ inputs.rollback_release }}
+          CI_RUN_ID: ${{ steps.source.outputs.run_id }}
+          CI_RUN_ATTEMPT: ${{ steps.source.outputs.run_attempt }}
+          APPLICATION_DIR: ${{ runner.temp }}/earnings-application
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: .venv/bin/python -m scripts.release plan --artifact "$APPLICATION_DIR" --rollback "$ROLLBACK_RELEASE"
+  apply:
     needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: production
+    if: needs.prepare.outputs.route == 'application' || needs.prepare.outputs.route == 'infrastructure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: ${{ needs.prepare.outputs.environment }}
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.prepare.outputs.commit }}
-      - uses: actions/download-artifact@v8
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          name: reviewed-release-${{ github.run_id }}
-          path: release
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: aws-actions/configure-aws-credentials@v6.3.0
-        with:
-          role-to-assume: ${{ vars.EARNINGS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ needs.prepare.outputs.region }}
-      - name: Deploy reviewed cloud assembly
-        env:
-          STACK: ${{ needs.prepare.outputs.stack }}
-          EXPECTED_COMMIT: ${{ needs.prepare.outputs.commit }}
-          CDK_DISABLE_CLI_TELEMETRY: '1'
+          python-version: '3.13'
+      - name: Install current verification tools
         run: |
-          jq -e --arg commit "$EXPECTED_COMMIT" '.commit == $commit' release/release-manifest.json
-          python3 -m scripts.verify_release release --commit "$EXPECTED_COMMIT"
-          node_modules/.bin/cdk deploy "$STACK" --app release/cdk.out --exclusively \
-            --require-approval never --no-lookups --outputs-file deployment-outputs.json
-      - uses: actions/upload-artifact@v7
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip install --no-deps -e .
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          name: deployed-release-${{ github.run_id }}
-          path: |
-            deployment-outputs.json
-            release/release-manifest.json
-            release/cdk-diff.txt
-          if-no-files-found: error
-          retention-days: 90
+          role-to-assume: ${{ secrets.EARNINGS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+          role-session-name: earnings-apply-${{ github.run_id }}
+      - name: Revalidate, apply exact private plan, verify and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare.outputs.plan_id }}
+          EARNINGS_DELIVERY_BINDINGS: ${{ secrets.EARNINGS_DELIVERY_BINDINGS }}
+          CANDIDATE_VERSION: ${{ needs.prepare.outputs.candidate_version }}
+          OPERATION: ${{ inputs.recover_release != '' && 'recover' || 'apply' }}
+          EXPECTED_ROUTE: ${{ needs.prepare.outputs.route }}
+          DELIVERY_ENVIRONMENT: ${{ needs.prepare.outputs.environment }}
+        run: .venv/bin/python -m scripts.release "$OPERATION"

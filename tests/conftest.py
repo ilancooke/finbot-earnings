@@ -1,5 +1,8 @@
 """All default tests are offline, including AWS SDK credential resolution."""
 
+import os
+os.environ.setdefault("JSII_RUNTIME_PACKAGE_CACHE", "disabled")
+
 import socket
 
 import pytest

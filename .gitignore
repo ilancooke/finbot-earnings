@@ -10,3 +10,7 @@ build/
 dist/
 node_modules/
 cdk.out/
+
+# New deployment settings are private; existing config.prod.json is historical only.
+*.local.json
+infra/cdk/config.prod.json

@@ -2,17 +2,24 @@
 
 ## Current checkpoint
 
-- The audit-only financial evidence implementation is deployed with SQS processing
-  enabled. Notifications supports preparation v4; all original launch milestones
-  remain complete.
-- All four targeted CEG/NEE recoveries were accepted and their emails confirmed.
-  Supporting evidence remains saved and marked unchecked. Original review records
-  remain historical; do not repeat the completed recoveries to clear old statuses.
-- Deployment identifiers, verification results and recovery event timestamps are
-  recorded in the [release runbook](docs/RELEASE_RUNBOOK.md#verified-audit-only-release-and-recovery--2026-12-06-phoenix).
-- Next: monitor ordinary traffic and assess financial accuracy separately in
-  `finbot-filing-evals`. No further deployment or targeted recovery is pending
-  for this update.
+- Production remains enabled. Phase 0 verified that capacity configuration
+  `eps-openai-luna-v7-v3` and discovery timestamp passthrough were already deployed.
+  Extraction/event/recovery behavior is unchanged by this CI/CD work.
+- Phase 2 CI/CD implementation is complete locally: main CI calls a private
+  plan/approve/apply coordinator, exact native-tested ZIPs are durably archived,
+  retry uses current-main tested builds, rollback uses compatible retained releases.
+  Existing alias/resource identities, fiscal pin, consumption and history are preserved.
+- New delivery defaults off. No commits, pushes, GitHub settings, AWS runtime/access
+  changes, model calls, notification sends, replay or live rollback were performed.
+  The existing production reviewer remains. Hosted native execution, actual provider
+  permission proof and archive seeding are rollout prerequisites.
+- Next implementation milestone is workspace phase 3 filings, only when requested.
+  Installation/activation of the three pipelines is separately reviewed phase 4.
+  See [delivery setup](docs/CICD_DELIVERY.md), [operator runbook](docs/RELEASE_RUNBOOK.md)
+  and [workspace phase-2 report](../../CICD_PHASE2_REPORT.md).
+- All original launch milestones and the four CEG/NEE recoveries remain complete.
+  Historical release/recovery evidence is preserved in
+  [RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md); do not repeat those operations.
 
 ## Historical local preparation — audit-only financial evidence — 2026-12-06
 
@@ -1708,3 +1715,32 @@ responses and audit-only evidence, and exact-event Gmail searches found each
 email. Full evidence is in RELEASE_RUNBOOK. Runtime code is unchanged by this
 record; original processing history remains intact. Resume with ordinary
 monitoring and the separate evaluation package, not another recovery batch.
+
+## Completion record — CI/CD phase 2 — 2026-12-27 Phoenix
+
+- Scope authorized: local earnings workflow/tooling/access/archive implementation
+  and offline checks; installed cloud/GitHub changes are reserved for phase 4.
+- Implemented credential-free synthetic CI, exact tested ZIP/run/attempt/fiscal
+  identity, trusted-main private plan/apply, review routing, one concurrency group,
+  current-main retry, retained-release rollback and private failure/archive evidence.
+- Kept existing alias, all non-version resource logical IDs, enabled consumption,
+  provider/configuration references and stored jobs/events. The runtime boundary
+  preserves required consumer permissions. No application code under src changed.
+- Replaced the proposed bootstrap-assuming access app with a separately administered
+  package archive/access setup. Installed legacy roles remain unchanged and require
+  explicit retirement during rollout. Initial setup payloads retain production review.
+- AWS provider schemas exposed credential access in the Secrets Manager read handler;
+  targeted drift excludes that resource and metadata verification replaces it. No
+  credential-value permission is granted to delivery or execution identities.
+- Checks: full offline suite, compile, dependency/distribution build and privacy,
+  target ZIP build, strict synthetic application/access synth, workflow lint and all
+  seven scoped policies validated with no Access Analyzer findings. Current counts
+  and exact limitations are in the workspace phase-2 report.
+- Pending: reviewed publication with delivery disabled, hosted Linux/Python 3.13
+  native execution, current baseline archive seeding, access/GitHub installation,
+  legacy privilege retirement and actual positive/negative provider-path proof.
+  Automatic mode cannot be enabled from offline policy assertions.
+- Work remains uncommitted. Modified/new files are the workflows, infra/cdk delivery
+  extensions/access setup, infra/delivery examples/catalogue, scripts/release*, native
+  build/validation/selection tools, test assertions/fixtures, packaging, README and
+  delivery/runtime/history documents. Phase-0 specifications remain proposals.
