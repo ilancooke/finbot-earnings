@@ -1,11 +1,20 @@
 # Owner-reviewed-main policy transition
 
+**Deploy Guard retirement — 2026-12-28:** all three service cutovers are complete.
+The GitHub App, two dedicated AWS stacks, webhook table and pinned host ZIP version
+are removed; App-only source was retired from workspace tooling. The dedicated
+secret has 30-day recovery until 2027-01-27 17:13:51.395 UTC; restoring it cannot
+restore the App. Audit logs retain 30-day event retention, owner `ilancooke`, group
+review 2027-01-27; group deletion requires separate authorization. Service resources,
+shared release storage/tooling, historical authorization/qualification objects and
+release receipts remain. Current proof validation still needs those old evidence
+objects. Routine delivery and recovery use the installed owner-reviewed-main policy.
+
 Status: **Step 4 earnings live cutover complete, 2026-12-28 America/Phoenix**.
 Earnings uses schema-2 `owner-reviewed-main-v1` authorization with no Deploy Guard
-rules or tooling-pin approval. The App installation and AWS host remain for filings;
-notifications has already completed its own cutover. Do not delete shared resources
-or repeat the one-time procedure below. Next is separately requested Step 5, filings
-local preparation.
+rules or tooling-pin approval. All three services completed their cutovers and the
+shared App was retired in Step 8.
+Do not repeat the one-time procedure below.
 
 The completed cutover experience is:
 
@@ -38,6 +47,10 @@ against malicious merged tooling or a trusted administrator.
   is not a routine deployment or a way to grant its own authorization.
 
 ## Step 4 — authorized live cutover checklist
+
+Historical completed cutover only. App-preservation instructions in this sequence
+record the state at that step; Step 8 subsequently retired the shared App/host.
+Do not replay this installation against advanced main/runtime/evidence.
 
 The following records the completed one-time Step 4 procedure and recovery
 preconditions. Do not rerun its old private plan: main and production have advanced.
@@ -125,14 +138,15 @@ If main, runtime, access or evidence advances, stop and reconcile. Never reseed,
 rewind `current.json`, restore old runtime settings or overwrite old evidence to
 fit this plan. The helper has no automatic rollback/flag-opening operation.
 
-If reverting the policy, review/publish a current-main revert to the old proof
-semantics with delivery closed, restore only earnings' three App rules and
-exact environment controls, and independently approve that restored tooling in the
-still-running App. Restore the old binding/proof only if its current identity,
-fingerprint and evidence remain valid; otherwise revalidate genuinely. Verify a
-coherent old code/gates/proof combination before reopening. Original configuration,
-queues, history, alias and enabled SQS mapping stay intact. Never rerun an old activation
-script with hard-coded commits or delete the host while other packages need it.
+The App and host were permanently retired in Step 8. The previous procedure
+for restoring rules in a still-running App no longer applies. A return to
+independent protection requires a separately reviewed trust-model change, new App
+identity/credentials and coherent current code, gates, proof and bindings. Restoring
+the scheduled secret cannot restore the App. Do not automatically recreate it,
+reuse stale bindings, reset pointers or replay cutover helpers. Routine release
+retry and compatible application rollback use the current package runbook and
+owner-reviewed-main authorization, preserving configuration and business history.
+
 
 ## Earnings-specific preparation
 

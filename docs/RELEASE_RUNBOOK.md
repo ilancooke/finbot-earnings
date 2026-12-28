@@ -31,6 +31,13 @@ permission, rollback and consumption safeguards remain.
 | Retry a failed delivery | Run **Production delivery coordinator** on main and enter the CI run ID | Reuse its passed check artifact with current main tools and a fresh plan |
 | Compatible rollback | Run **Roll back application** on main and enter a successful release ID | Restore retained code with current tools and current settings |
 
+For a documentation-only merge, CI still runs checks and builds the ZIP. The
+planner compares the proposed application and infrastructure with the verified
+production baseline. Documentation is outside the runtime ZIP; when the actual
+target and deployed code are unchanged, the planner selects `noop` and the apply
+job is skipped. This is an actual-target comparison, not a blanket exemption for
+Markdown filenames. A mixed documentation/code change follows the normal route.
+
 Automatic code releases use the verified restricted executor. An access-policy
 change invalidates the authorization proof and blocks release until requalified.
 No App rule, tooling pin update or manual application approval is needed for routine

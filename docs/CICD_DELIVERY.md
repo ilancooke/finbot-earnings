@@ -1,5 +1,15 @@
 # Earnings delivery implementation and installation boundary
 
+**Deploy Guard retirement — 2026-12-28:** all three service cutovers are complete.
+The GitHub App, two dedicated AWS stacks, webhook table and pinned host ZIP version
+are removed; App-only source was retired from workspace tooling. The dedicated
+secret has 30-day recovery until 2027-01-27 17:13:51.395 UTC; restoring it cannot
+restore the App. Audit logs retain 30-day event retention, owner `ilancooke`, group
+review 2027-01-27; group deletion requires separate authorization. Service resources,
+shared release storage/tooling, historical authorization/qualification objects and
+release receipts remain. Current proof validation still needs those old evidence
+objects. Routine delivery and recovery use the installed owner-reviewed-main policy.
+
 The pipeline is installed and enabled after the separately authorized Phase 4
 rollout. Routine main pushes deploy their exact native-tested CI ZIP through the
 restricted application executor. Infrastructure/settings changes retain owner
