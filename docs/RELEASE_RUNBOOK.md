@@ -8,33 +8,34 @@ immutable authorization proof is bound to the installed access fingerprint.
 Historical launch and emergency references remain in
 [RELEASE_HISTORY.md](RELEASE_HISTORY.md); do not repeat those setup operations.
 
-## Prepared simplification; not yet installed
+## Installed owner-reviewed-main policy
 
-Step 3 prepares owner-reviewed-main delivery locally. Production still follows
-its original App policy below. Do not push these changes while delivery is enabled.
-[Step 4](CICD_POLICY_TRANSITION.md) closes delivery, publishes/tests the exact main
-revision, replaces only earnings' App rules/proof/bindings, and verifies application
-and documentation-only main pushes before completing cutover.
+Step 4 installed schema-2 `owner-reviewed-main-v1` authorization. Earnings' three
+App rules are removed; exact main-only branches, no administrator bypass, immutable
+OIDC and infrastructure owner review remain. The owner reviews before merging;
+pipeline/tooling filenames alone do not require a second approval. This trusts
+merged deployment code and is not independent protection against malicious merged
+code or an administrator. See the [cutover record and recovery](CICD_POLICY_TRANSITION.md).
 
-After cutover, tooling paths alone need no second approval. Actual supported
-infrastructure/settings changes require owner approval; unknown changes block,
-even if an infrastructure job was approved. All fiscal, artifact, baseline,
+Actual supported infrastructure/settings changes require owner approval; unknown
+changes block, including before an approved apply. Fiscal, artifact, baseline,
 permission, rollback and consumption safeguards remain.
 
-## Normal release — currently installed App policy
+## Normal release
 
 | Change | Operator action | Pipeline behavior |
 | --- | --- | --- |
 | Application | Push to main and watch CI | Test, build one ZIP, verify it natively, plan, deploy, verify, retain |
-| Supported infrastructure/settings/tooling | Push, inspect private plan, approve the GitHub deployment | Apply the exact reviewed plan and verify |
+| Supported infrastructure/settings | Push, inspect private plan, approve the GitHub deployment | Apply the exact reviewed plan and verify |
 | Documentation only | Push | Run checks; no runtime update if the actual target is unchanged |
 | Retry a failed delivery | Run **Production delivery coordinator** on main and enter the CI run ID | Reuse its passed check artifact with current main tools and a fresh plan |
 | Compatible rollback | Run **Roll back application** on main and enter a successful release ID | Restore retained code with current tools and current settings |
 
 Automatic code releases use the verified restricted executor. An access-policy
 change invalidates the authorization proof and blocks release until requalified.
-The independent protection App must approve deployment tooling before a protected
-job starts; routine source changes pass against its separately administered pin.
+No App rule, tooling pin update or manual application approval is needed for routine
+source/tooling changes. The planner routes the actual target; unchanged targets are
+no-ops, compatible code is automatic and supported infrastructure requires review.
 Missing or false `EARNINGS_DELIVERY_ENABLED` disables new delivery, retry and rollback
 jobs; it does not pause queue consumption or cancel an active deployment.
 No workstation build, SHA copying or CLI deployment is needed for normal releases.

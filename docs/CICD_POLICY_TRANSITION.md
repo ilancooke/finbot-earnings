@@ -1,13 +1,13 @@
 # Owner-reviewed-main policy transition
 
-Status: **Step 3 local preparation complete; Step 4 live cutover pending**.
-The installed earnings pipeline still uses Deploy Guard and its original proof.
-No changes in this preparation step were committed, pushed or applied to GitHub/AWS.
-Do not publish with delivery enabled: the new code deliberately rejects the old
-proof. Notifications has already completed its own cutover; filings and the App
-host/installation retain their existing policy/resources.
+Status: **Step 4 earnings live cutover complete, 2026-12-28 America/Phoenix**.
+Earnings uses schema-2 `owner-reviewed-main-v1` authorization with no Deploy Guard
+rules or tooling-pin approval. The App installation and AWS host remain for filings;
+notifications has already completed its own cutover. Do not delete shared resources
+or repeat the one-time procedure below. Next is separately requested Step 5, filings
+local preparation.
 
-After Step 4, the intended experience is:
+The completed cutover experience is:
 
 The owner reviews and merges changes to main and watches CI/CD.
 Tooling filenames do not cause a second approval. Actual supported AWS/settings
@@ -39,9 +39,9 @@ against malicious merged tooling or a trusted administrator.
 
 ## Step 4 — authorized live cutover checklist
 
-The following is the prepared one-time Step 4 procedure. Execute it only when
-the owner requests Step 4. Routine releases
-do not repeat it. Any future policy transition needs a fresh reviewed baseline and
+The following records the completed one-time Step 4 procedure and recovery
+preconditions. Do not rerun its old private plan: main and production have advanced.
+Routine releases do not repeat it. Any future policy transition needs a fresh reviewed baseline and
 explicit authorization. Handle earnings only; leave notifications/filings and the
 App host/installation intact. Re-read current GitHub/AWS state; the Phase 4 and
 Step 0 values are dated evidence, not assumptions.
@@ -102,9 +102,9 @@ are private files/directories; no configuration belongs in command arguments:
 ```
 
 These are one-time engineering steps, not the routine owner deployment process.
-The helper is not called by Actions. Step 3 did not run either command against AWS
-or GitHub. `prepare` is read-only apart from drift detection and private local
-output; `install` is a separately authorized cloud/GitHub mutation. It writes
+The helper is not called by Actions. Step 3 was local preparation; separately
+authorized Step 4 ran prepare/install against AWS and GitHub. `prepare` is read-only
+apart from drift detection and private local output; `install` is a separately authorized cloud/GitHub mutation. It writes
 `authorization/earnings-owner-reviewed-main-<full-commit>-policy.json` and
 `...-proof.json`, and only the `EARNINGS_DELIVERY_BINDINGS` secret. Existing
 S3 create-only and encryption requirements apply; exact matching bytes allow a
@@ -151,3 +151,26 @@ Initial fresh setup still retains the temporary production reviewer until actual
 qualification; it is not the installed cutover payload. Automatic mode remains off
 in fresh examples. Step 4 uses the transition helper against the established
 qualified deployment and the final owner-reviewed gate configuration.
+
+## Completed Step 4 evidence
+
+Implementation `9ab9fb68e849c4be541a161c859375d64e5b9087`, hosted
+[52314539957](https://github.com/ilancooke/finbot-earnings/actions/runs/52314539957),
+passed with delivery closed. Only earnings' verified App rules were removed.
+Existing main-only/no-bypass/immutable-OIDC/exact infrastructure-owner controls stayed.
+New policy/proof and identical binding writes were independently verified before
+reopening the flag. Access and original qualification/provider implementation were
+unchanged; false historical checks were not relabeled.
+
+Harmless source-description commit `307fee73589c4d2691ff8f401b741402ba567667`
+ran normal main-push CI
+[52315767982](https://github.com/ilancooke/finbot-earnings/actions/runs/52315767982),
+automatically deployed without App/manual approval and retained the exact tested
+ZIP/receipt. Original fiscal/provider settings and enabled mapping were preserved.
+The following documentation-only main push verifies the no-op route. Final run ID,
+receipt, alias, checksums and drained-job evidence are in the workspace
+`CICD_SIMPLIFICATION_STEP4.md` and owner-only
+`data/operations/cicd/simplification/step4/`; no configuration is published here.
+Local suite: 454 passed. Exact hosted checks include native ZIP validation.
+No live test invocation, queue read, replay/redrive, paid model call or notification
+send was performed. The acceptance changed only the package description.

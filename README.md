@@ -7,11 +7,11 @@ approval. [Retry and compatible rollback](docs/RELEASE_RUNBOOK.md) use GitHub Ac
 
 **The production worker and queue consumption remain enabled.** Deployment preserves
 the fiscal configuration, provider references, event contracts and saved history.
-The independent protection App requires a separately approved revision for changes
-to deployment tooling. A locally prepared replacement trusts owner-reviewed main;
-it is **not installed** until the separate Step 4 cutover. See the
-[transition checklist](docs/CICD_POLICY_TRANSITION.md). See [delivery setup](docs/CICD_DELIVERY.md) and the
-[operator runbook](docs/RELEASE_RUNBOOK.md).
+Delivery trusts owner-reviewed main, including deployment tooling; tooling filenames
+alone require no second approval. Actual supported infrastructure/settings changes
+retain owner review, and unsupported changes block. Earnings no longer uses the
+Deploy Guard App. See the [completed cutover and recovery](docs/CICD_POLICY_TRANSITION.md),
+[delivery setup](docs/CICD_DELIVERY.md) and [operator runbook](docs/RELEASE_RUNBOOK.md).
 
 The phase-0 inspection verified that discovery timestamp passthrough and complete
 6-K capacity configuration `eps-openai-luna-v7-v3` were already deployed. Optional

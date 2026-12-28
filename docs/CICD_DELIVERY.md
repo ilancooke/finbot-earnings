@@ -5,7 +5,10 @@ rollout. Routine main pushes deploy their exact native-tested CI ZIP through the
 restricted application executor. Infrastructure/settings changes retain owner
 review. The original production ZIP is privately archived, the legacy deployment
 identities are retired with explicit deny policies, and all three main-only
-environments require the independent protection App with administrator bypass off.
+environments retain administrator bypass off. Step 4 replaced earnings' App rules
+with schema-2 `owner-reviewed-main-v1` authorization; owner-reviewed main is trusted,
+including deployment code. Supported infrastructure/settings still require owner
+review; tooling paths alone do not. See the [cutover record](CICD_POLICY_TRANSITION.md).
 Fresh installations still default off; the original phase-0 setup specification
 remains a historical proposal, not standing cloud authorization.
 
@@ -255,20 +258,19 @@ A completed rollback may change timestamps and revision tokens. The recovery
 comparison still checks stack identity, executor, application, configuration,
 permissions and trigger or service state. Active updates, failed rollbacks and
 incompatible releases block. Keep runtime health checks and access fingerprint
-verification in each job. The automatic permission proof also requires
-`pointer_scope_verified` and `independent_workflow_protection`. The example
-proof contains no affirmative checks.
+verification in each job. The current schema-2 proof requires actual
+`pointer_scope_verified` and versioned owner-reviewed-main gate evidence. It makes
+no independent-App protection claim; original immutable qualification and old
+authorization remain historical. Fresh examples contain no affirmative checks.
 
-Before activation, install the independent GitHub App protection rule documented
-in the workspace delivery guide on all three production environments. Pin its
-approved revision outside this repository. Demonstrate that changing a workflow,
-deployment script, infrastructure definition or tool pin fails without independent
-review. Require exactly the configured owner reviewer for infrastructure, main
-only, no admin bypass. Recheck installation permissions periodically and after
-changes. Keep delivery disabled until the external rule and both positive and
-negative permission tests pass. Direct scoped CloudFormation updates preserve
-the executor restriction. Review the private candidate diff for replacement
-risk before approving.
+The following App procedure records the original Phase 4 installation and is
+superseded for earnings by Step 4. Do not reinstall its rules or tooling pins.
+The original activation installed the independent App rule in all three environments
+and pinned its approved revision outside the repository. That policy required
+independent review for deployment tooling. The current policy instead trusts
+owner-reviewed main. Both retain exactly the infrastructure owner, main-only
+branches, no administrator bypass, permission qualification and scoped executors.
+Review the private candidate diff before approving supported infrastructure changes.
 
 ## Phase 4 baseline compatibility
 
@@ -284,7 +286,7 @@ aggregate subscriptions are allowed when the topic defines no inline subscriptio
 Topic setting changes, removed subscriptions and changes to every owned standalone
 subscription remain blocking. Deployment does not delete downstream subscriptions.
 
-## Installed qualification and independent approval
+## Original qualification and historical independent approval
 
 The one-time **Qualify restricted application delivery** workflow requires owner
 review and automatic mode off. It updates only the code location of the same
@@ -292,10 +294,29 @@ verified bytes using the actual application identity, checks the denied privileg
 paths and records unchanged configuration and consumption. It does not invoke the
 worker, call a model, read a queue, replay work or send a test event.
 
-An administrator then verifies the exact GitHub gates and independent App,
-retains immutable qualification and authorization evidence, and pins its object
-version/SHA and current access fingerprint in all protected bindings. The service
-roles cannot write authorization evidence. A changed access fingerprint blocks
-release; never replace evidence checks with permission simulation alone.
-Deployment tooling changes need independent review of a specific revision outside
-the candidate workflow. Do not remove the App rule to force a release through.
+The original administrator verified GitHub gates and the App, retained immutable
+qualification/authorization evidence and pinned its object version/SHA and access
+fingerprint in protected bindings. Original tooling needed separate independent
+approval. Step 4 supersedes that App requirement and preserves actual qualification
+and historical evidence. Service roles still cannot write authorization evidence;
+a changed access fingerprint blocks release. Permission simulation alone does not
+replace qualification.
+
+## Verified simplification acceptance
+
+Step 4 published the policy implementation with earnings delivery disabled and
+required exact hosted CI [52314539957](https://github.com/ilancooke/finbot-earnings/actions/runs/52314539957),
+including native Linux/Python 3.13 ZIP verification. The private administrator
+transition reused actual original permission/provider qualification only after
+unchanged access, provider source/toolchain, healthy receipt and new gates were
+verified. It installed new immutable policy/proof objects and identical bindings
+in all three environments. Existing evidence was not changed or relabeled.
+No IAM grant or runtime setting changed. Fresh clients verified proof/access and
+unchanged runtime/receipt before reopening the delivery flag.
+
+Normal main CI [52315767982](https://github.com/ilancooke/finbot-earnings/actions/runs/52315767982)
+then deployed a harmless package-description change automatically, without App or
+manual application approval. Exact tested/archived bytes, fiscal/provider settings,
+production alias and enabled mapping were verified. The subsequent documentation-only
+push uses the same planner and must report `noop`, leaving runtime/receipt unchanged.
+Final run identities and evidence are in the workspace Step 4 checkpoint.
