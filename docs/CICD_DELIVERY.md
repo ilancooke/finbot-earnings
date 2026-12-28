@@ -9,7 +9,20 @@ environments require the independent protection App with administrator bypass of
 Fresh installations still default off; the original phase-0 setup specification
 remains a historical proposal, not standing cloud authorization.
 
-## Verified baseline and preserved behavior
+## Completed rollout evidence
+
+Reviewed migration
+[52182285962](https://github.com/ilancooke/finbot-earnings/actions/runs/52182285962),
+actual restricted-role qualification
+[52182808002](https://github.com/ilancooke/finbot-earnings/actions/runs/52182808002)
+and normal main-push acceptance
+[52183326785](https://github.com/ilancooke/finbot-earnings/actions/runs/52183326785)
+passed. The application acceptance required no manual deployment approval and
+preserved enabled consumption and fiscal/runtime settings. Repository flag
+`EARNINGS_DELIVERY_ENABLED` and automatic mode are enabled. One-time installation,
+seed and qualification instructions below are not routine release steps.
+
+## Phase-0 baseline and preserved behavior
 
 Phase 0 found the production alias on version 6, enabled SQS consumption, Python
 3.13/x86_64, matching latest/alias ZIP checksums and all 28 application files matching
@@ -42,7 +55,8 @@ redrive, replay or email send. Deployment health is not a financial-quality test
 - `delivery_access.py`: separately administered archive, three exact environment
   OIDC identities, two scoped CloudFormation executors and a maximum runtime boundary.
   `access_app.py` delegates to the offline setup entry point; it no longer proposes
-  bootstrap-assuming roles. The already installed legacy access stack is unchanged.
+  bootstrap-assuming roles. Legacy access definitions remain for audit; both old
+  delivery identities have explicit deny policies and cannot serve as a bypass.
 
 See [the operator runbook](RELEASE_RUNBOOK.md) for routine release, pause, retry,
 rollback and failure handling. Existing release/launch evidence is retained in
@@ -81,11 +95,12 @@ verifies it and the service template preserves it. If attachment causes drift,
 reconcile that exact reviewed change administratively before seeding/planning.
 
 AWS's Lambda CloudFormation update handler lists both configuration and code APIs.
-The application executor continues to deny configuration updates. Automatic mode
-therefore defaults false: code updates require the infrastructure reviewer until
-an installer proves actual code-only success through the restricted provider path
-and all negative access cases. If the provider requires more authority, retain
-review and revise the design; do not quietly broaden the routine executor. See
+Phase 4 proved actual code-only success through the restricted provider path and
+the required permission denials. The application executor still denies configuration
+updates. Installed bindings enable automatic mode with immutable proof; fresh setup
+bindings default false until qualification succeeds. If later provider/access
+changes invalidate that proof, block releases and requalify rather than broadening
+the routine executor. See
 [Lambda provider behavior](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-function.html)
 and [CloudFormation condition keys](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cloudformation.html).
 

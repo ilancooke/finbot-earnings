@@ -1,7 +1,7 @@
-> Prepared capacity release: `eps-openai-luna-v7-v3`, digest
-> `71755f8d4eea37b4411920336b30af2dd90f0838709b849228e5c73aaf0a8127`.
-> Deploy before the producer admits complete 6-K packages. This is pending,
-> not a claim that production already runs the new configuration.
+> Current deployment baseline: capacity configuration `eps-openai-luna-v7-v3`
+> was already deployed at the Phase-0 inspection and was preserved during Phase 4.
+> Automatic delivery is installed and enabled. Use [RELEASE_RUNBOOK](RELEASE_RUNBOOK.md)
+> for routine releases; the original launch observations below are dated history.
 
 # AWS runtime and release setup
 

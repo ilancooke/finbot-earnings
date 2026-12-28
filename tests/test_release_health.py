@@ -95,26 +95,15 @@ def test_drift_rejects_changed_or_incomplete_diagnostics(config):
         with pytest.raises(Blocked, match="unexplained_drift"): aws.drift(sleep=lambda _: None)
 
 
-def test_automatic_gate_requires_immutable_admin_proof_bound_to_current_access(config):
+def test_automatic_gate_uses_versioned_policy_and_current_access(monkeypatch, config):
     aws = AWS(config)
+    aws.get = lambda *a, **kw: pytest.fail("disabled mode reads no evidence")
     assert aws.proof() is False
     aws.settings["automatic_application_enabled"] = True
-    aws.settings["permissions_proof"] = {"key": "authorization/proof.json", "version_id": "v1", "sha256": ""}
-    value = dict(stack=config["stack"], account=config["account"], application_executor_arn=config["application_executor_arn"],
-                 access_sha256="current-access", checks={key: True for key in PROOF_CHECKS})
-    aws.get = lambda key, version: canonical(value)
-    aws.access_fingerprint = lambda: "current-access"
-    def update_proof(): aws.settings["permissions_proof"]["sha256"] = sha256(canonical(value))
-    update_proof()
-    assert aws.proof() is True
-    for key in PROOF_CHECKS:
-        value["checks"][key] = False
-        update_proof()
-        with pytest.raises(Blocked, match="unverified_permissions"): aws.proof()
-        value["checks"][key] = True
-    update_proof()
+    aws.settings["permissions_proof"] = dict(key="authorization/proof.json", version_id="v1", sha256=sha256(b"{}"))
+    aws.get = lambda *a, **kw: b"{}"
     aws.access_fingerprint = lambda: "changed-access"
-    with pytest.raises(Blocked, match="changed_effective_access"): aws.proof()
+    with pytest.raises(Blocked, match="unsupported_authorization_policy"): aws.proof()
 
 
 

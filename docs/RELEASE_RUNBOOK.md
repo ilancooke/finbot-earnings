@@ -8,12 +8,25 @@ immutable authorization proof is bound to the installed access fingerprint.
 Historical launch and emergency references remain in
 [RELEASE_HISTORY.md](RELEASE_HISTORY.md); do not repeat those setup operations.
 
-## Normal release
+## Prepared simplification; not yet installed
+
+Step 3 prepares owner-reviewed-main delivery locally. Production still follows
+its original App policy below. Do not push these changes while delivery is enabled.
+[Step 4](CICD_POLICY_TRANSITION.md) closes delivery, publishes/tests the exact main
+revision, replaces only earnings' App rules/proof/bindings, and verifies application
+and documentation-only main pushes before completing cutover.
+
+After cutover, tooling paths alone need no second approval. Actual supported
+infrastructure/settings changes require owner approval; unknown changes block,
+even if an infrastructure job was approved. All fiscal, artifact, baseline,
+permission, rollback and consumption safeguards remain.
+
+## Normal release — currently installed App policy
 
 | Change | Operator action | Pipeline behavior |
 | --- | --- | --- |
 | Application | Push to main and watch CI | Test, build one ZIP, verify it natively, plan, deploy, verify, retain |
-| Infrastructure/settings/tooling/unknown | Push, inspect private plan, approve the GitHub deployment | Apply the exact reviewed plan and verify |
+| Supported infrastructure/settings/tooling | Push, inspect private plan, approve the GitHub deployment | Apply the exact reviewed plan and verify |
 | Documentation only | Push | Run checks; no runtime update if the actual target is unchanged |
 | Retry a failed delivery | Run **Production delivery coordinator** on main and enter the CI run ID | Reuse its passed check artifact with current main tools and a fresh plan |
 | Compatible rollback | Run **Roll back application** on main and enter a successful release ID | Restore retained code with current tools and current settings |
@@ -106,16 +119,18 @@ do not replay history or grant bootstrap administrator access to force a green r
 ## Installation
 
 [Delivery setup](CICD_DELIVERY.md) specifies the one-time private setup entry point,
-GitHub settings, seed, access proof and existing-role retirement. Installation and
-activation belong to phase 4. Keep the current production reviewer until the new
-infrastructure gate and constrained provider path are installed and verified.
+GitHub settings, seed, access proof and existing-role retirement. Phase 4 installation
+and qualification are complete. The temporary application reviewer was removed
+after successful restricted-provider qualification; infrastructure retains owner
+review. Do not reinstall, reseed or rerun qualification for routine changes. Fresh
+installations or changed delivery access require separately reviewed administration.
 
 ## Release retry and evidence repair
 
-After installation, use **Re-run failed jobs** for a temporary failure. The
-original build and prepared plan keep their own IDs. For a fresh plan, open
-**Actions → deploy.yml → Run workflow** on main and supply only `ci_run` from
-the current main push. If the latest actual validation failed or its artifact
+Use **Re-run failed jobs** for a temporary failure. The original build and
+prepared plan keep their own IDs. For a fresh plan, open
+**Actions → Production delivery coordinator → Run workflow** (`deploy.yml`) on main.
+Supply only `ci_run` from the current main push. If the latest actual validation failed or its artifact
 expired, rerun all CI jobs on current main. A changed plan needs fresh review.
 
 When AWS completes a rollback and the prior configuration, permissions and

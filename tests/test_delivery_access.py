@@ -139,3 +139,14 @@ def test_initial_setup_retains_production_reviewer_and_secret_read_stays_runtime
         allowed = set().union(*(actions(s) for s in statements(access, 'finbot-earnings-' + name) if s['Effect'] == 'Allow'))
         assert 'secretsmanager:DescribeSecret' in allowed
         assert not {'secretsmanager:GetSecretValue', 'secretsmanager:PutSecretValue', 'secretsmanager:UpdateSecret'} & allowed
+
+
+def test_fresh_setup_policy_example_is_unqualified_and_versioned(tmp_path):
+    from scripts.authorization import POLICY, PROOF_CHECKS
+    setup = json.loads((ROOT / "infra/delivery/setup.example.json").read_text())
+    destination = prepare(setup, tmp_path / "policy-example")
+    proof = json.loads((destination / "permission-proof.example.json").read_text())
+    assert proof["schema_version"] == 2 and proof["deployment_policy"] == POLICY
+    assert proof["checks"] == {k: False for k in PROOF_CHECKS}
+    assert "independent_workflow_protection" not in proof["checks"]
+    assert set(proof["qualification_evidence"]) == set(proof["policy_evidence"]) == {"key", "version_id", "sha256"}

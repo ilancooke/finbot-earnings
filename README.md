@@ -8,7 +8,9 @@ approval. [Retry and compatible rollback](docs/RELEASE_RUNBOOK.md) use GitHub Ac
 **The production worker and queue consumption remain enabled.** Deployment preserves
 the fiscal configuration, provider references, event contracts and saved history.
 The independent protection App requires a separately approved revision for changes
-to deployment tooling. See [delivery setup](docs/CICD_DELIVERY.md) and the
+to deployment tooling. A locally prepared replacement trusts owner-reviewed main;
+it is **not installed** until the separate Step 4 cutover. See the
+[transition checklist](docs/CICD_POLICY_TRANSITION.md). See [delivery setup](docs/CICD_DELIVERY.md) and the
 [operator runbook](docs/RELEASE_RUNBOOK.md).
 
 The phase-0 inspection verified that discovery timestamp passthrough and complete

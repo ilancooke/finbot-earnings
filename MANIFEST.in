@@ -1,5 +1,5 @@
 include cdk.json package.json package-lock.json requirements-lambda.txt requirements-dev.txt
-include docs/CICD_DELIVERY.md docs/RELEASE_RUNBOOK.md
+include docs/CICD_DELIVERY.md docs/RELEASE_RUNBOOK.md docs/CICD_POLICY_TRANSITION.md
 recursive-include docs/contracts *.json
 recursive-include infra *.py
 include infra/cdk/config.example.json
