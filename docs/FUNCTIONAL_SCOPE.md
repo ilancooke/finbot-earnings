@@ -1,4 +1,4 @@
-# finbot-earnings functional scope
+# finbot-evidence functional scope
 
 Updated 2026-10-26 after Milestone 6 completion. Fiscal consumer/storage/publication
 and operator inspection are deployed with queue consumption enabled. Genuine TSM
@@ -11,13 +11,13 @@ distinguish implemented behavior from release state.
 
 ## Purpose and ownership
 
-Consume complete stored FilingReady snapshots from `finbot-filings`, extract
+Consume complete stored FilingReady snapshots from `finbot-discovery`, extract
 reported and adjusted diluted EPS, apply schema/business-rule acceptance, persist
 all outcomes and publish immutable `earnings.extracted` results. Prioritize
 readiness-to-publication latency: process each complete snapshot immediately and
 publish accepted EPS after durable persistence.
 
-`finbot-filings` owns discovery, issuer selection, acquisition and readiness.
+`finbot-discovery` owns discovery, issuer selection, acquisition and readiness.
 `finbot-filing-evals` owns reviewed datasets, prompt/model experiments and quality
 reports. Earnings owns processing, acceptance, persistence, recovery, publication
 and an operator CLI. No sibling imports. Cross-filing aggregation, portfolio
@@ -31,7 +31,7 @@ FilingReady → claim work → load/check complete snapshot → prepare text/ima
     → publish saved accepted event → save acknowledgment → acknowledge input
 ```
 
-The producer's [FilingReady 1.0 contract](../../finbot-filings/docs/FILING_READY.md)
+The producer's [FilingReady 1.0 contract](../../finbot-discovery/docs/FILING_READY.md)
 is authoritative. Read precisely its selected manifest; do not infer readiness
 from S3 listings, add unselected files, or process attachments separately. Preserve
 artifact identity, filenames, original bytes, membership and ordering context.

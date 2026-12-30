@@ -1,10 +1,10 @@
 # Production delivery and recovery
 
-The earnings pipeline is installed and enabled following the authorized Phase 4
-rollout. Routine source changes deploy automatically after CI; infrastructure and
+Routine source changes deploy automatically after CI. Infrastructure and
 settings changes retain owner approval. The restricted application role passed an
-actual CloudFormation code update and permission-denial qualification. Its private
-immutable authorization proof is bound to the installed access fingerprint.
+actual CloudFormation code update and permission-denial qualification. The original
+authorization proof binds the previous access fingerprint. The [repository rename](REPOSITORY_RENAME.md)
+linked that proof to the new identity through fresh qualification and a v3 authorization.
 Historical launch and emergency references remain in
 [RELEASE_HISTORY.md](RELEASE_HISTORY.md); do not repeat those setup operations.
 
@@ -21,8 +21,7 @@ Actual supported infrastructure/settings changes require owner approval; unknown
 changes block, including before an approved apply. Fiscal, artifact, baseline,
 permission, rollback and consumption safeguards remain.
 
-For the [repository rename](REPOSITORY_RENAME.md), keep delivery closed until
-authorization is renewed. Manual qualification requires an explicit
+Manual qualification requires an explicit
 `EARNINGS_DELIVERY_ENABLED=false` at both the review and execution jobs.
 
 ## Normal release

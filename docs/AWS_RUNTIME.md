@@ -171,7 +171,8 @@ CloudFormation executors replace the old generic-bootstrap assumption during the
 separately authorized installation. The access/archive stack is administered outside
 the application pipeline. The installed production pipeline has passed actual
 provider execution and negative-permission qualification; automatic application
-delivery is enabled under schema-2 `owner-reviewed-main-v1` authorization.
+delivery uses the schema-3 authorization linking the original schema-2
+`owner-reviewed-main-v1` proof to the `finbot-evidence` qualification.
 Fresh installations default off until genuine qualification and authorization
 evidence is installed. See [CICD_DELIVERY.md](CICD_DELIVERY.md)
 for boundaries and [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) for normal operations.

@@ -1,4 +1,4 @@
-# finbot-earnings target architecture and processing behavior
+# finbot-evidence target architecture and processing behavior
 
 Updated 2026-10-26 after Milestone 6 completion. Fiscal consumer, stores, publication
 and CLI are deployed with the SQS trigger enabled. A genuine TSM snapshot passed
@@ -14,7 +14,7 @@ sequence and approvals.
 
 ```mermaid
 flowchart LR
-    Filings[finbot-filings SNS: filing.ready] --> Queue[Earnings SQS]
+    Filings[finbot-discovery SNS: filing.ready] --> Queue[Earnings SQS]
     Queue --> Worker[Python Lambda: production alias]
     Sources[Existing producer S3 bucket] --> Worker
     Secret[Dedicated OpenAI Secrets Manager secret] --> Worker
@@ -39,7 +39,7 @@ credentials in source, templates, output, logs or release evidence.
 
 ## Complete input and extractor boundary
 
-Validate the producer's immutable selected [FilingReady](../../finbot-filings/docs/FILING_READY.md)
+Validate the producer's immutable selected [FilingReady](../../finbot-discovery/docs/FILING_READY.md)
 manifest, then load every member with bounded I/O. No S3 readiness scan, extra
 acquisition or waiting for later reports. Check supported formats and complete
 bounds before inference. HTML becomes tested plain text; all original JPEG/PNG/GIF

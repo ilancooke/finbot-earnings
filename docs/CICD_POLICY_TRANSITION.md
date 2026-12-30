@@ -169,7 +169,7 @@ qualified deployment and the final owner-reviewed gate configuration.
 ## Completed Step 4 evidence
 
 Implementation `9ab9fb68e849c4be541a161c859375d64e5b9087`, hosted
-[52314539957](https://github.com/ilancooke/finbot-earnings/actions/runs/52314539957),
+[52314539957](https://github.com/ilancooke/finbot-evidence/actions/runs/52314539957),
 passed with delivery closed. Only earnings' verified App rules were removed.
 Existing main-only/no-bypass/immutable-OIDC/exact infrastructure-owner controls stayed.
 New policy/proof and identical binding writes were independently verified before
@@ -178,12 +178,12 @@ unchanged; false historical checks were not relabeled.
 
 Harmless source-description commit `307fee73589c4d2691ff8f401b741402ba567667`
 ran normal main-push CI
-[52315767982](https://github.com/ilancooke/finbot-earnings/actions/runs/52315767982),
+[52315767982](https://github.com/ilancooke/finbot-evidence/actions/runs/52315767982),
 automatically deployed without App/manual approval and retained the exact tested
 ZIP/receipt. Original fiscal/provider settings and enabled mapping were preserved.
-The following documentation-only main push verifies the no-op route. Final run ID,
-receipt, alias, checksums and drained-job evidence are in the workspace
-`CICD_SIMPLIFICATION_STEP4.md` and owner-only
+The following [documentation-only run 52316989575](https://github.com/ilancooke/finbot-evidence/actions/runs/52316989575)
+verified the no-op route. The workspace closeout summarizes acceptance; receipt,
+alias, checksums and drained-job evidence remain owner-only under workspace
 `data/operations/cicd/simplification/step4/`; no configuration is published here.
 Local suite: 454 passed. Exact hosted checks include native ZIP validation.
 No live test invocation, queue read, replay/redrive, paid model call or notification

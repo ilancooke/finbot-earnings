@@ -1,14 +1,17 @@
-# finbot-earnings roadmap
+# finbot-evidence roadmap
 
 ## Current checkpoint
 
-- Phase 4 CI/CD rollout is complete and automatic application deployment is enabled.
-  Push to main and watch CI; infrastructure/settings changes need owner approval.
+- [Repository migration](docs/REPOSITORY_RENAME.md) is complete. The merge freeze
+  has ended. Routine main pushes run CI and automatic application delivery.
+  Infrastructure and settings changes still need owner approval.
   Exact tested ZIPs, private plans and successful receipts are retained in S3.
 - Restricted CloudFormation application updates and denial checks were exercised
-  with the real delivery identity. Main-only environments require the independent
-  protection App; infrastructure has the exact owner reviewer and no admin bypass.
-  Changed deployment tooling requires separate approval of its exact revision.
+  with the real delivery identity. Main-only environments retain the exact
+  infrastructure owner reviewer and no admin bypass. The installed schema-3 authorization
+  links the original owner-reviewed-main proof to fresh qualification.
+  Deploy Guard and separate tooling-pin approval are retired. Tooling filenames alone do not require approval. Actual supported
+  infrastructure/settings changes require review; unsupported targets block.
 - The original deployed ZIP is archived unchanged, including historical bytecode.
   New CI artifacts reject bytecode. Drift checks preserve subscriptions owned by
   downstream consumers while still blocking changes to owned resource settings.
@@ -17,7 +20,12 @@
   No model call, worker invocation, queue read/replay or rollback exercise was run.
 - Original launch milestones and recoveries remain complete. Use
   [delivery setup](docs/CICD_DELIVERY.md), [operator runbook](docs/RELEASE_RUNBOOK.md)
-  and [workspace checkpoint](../../CICD_PHASE4_CHECKPOINT.md) for current handoff.
+  and [workspace closeout](../../CICD_CLOSEOUT.md) for current handoff.
+
+The [controlled delivery](https://github.com/ilancooke/finbot-evidence/actions/runs/52674859818)
+on 2026-12-29 moved the production alias to version 10. Earlier repository
+names, trust subjects and commands below identify historical checkouts and
+release records. Use the current runbook for operations.
 
 ## Historical local preparation — audit-only financial evidence — 2026-12-06
 
@@ -1215,7 +1223,7 @@ Use this template (include actual paths/values, not just "tests passed"):
   limitations and exact upstream notification key. No producer runtime pin change.
 - GitHub inspection: production environment GET returns 404, repository variables
   empty; immutable OIDC customization verified. Existing main push CI
-  [40267303486](https://github.com/ilancooke/finbot-earnings/actions/runs/40267303486)
+  [40267303486](https://github.com/ilancooke/finbot-evidence/actions/runs/40267303486)
   succeeds for M5 only. No GitHub dispatch, environment/variable change or release
   approval was requested against an unfinished/non-CI artifact.
 - Documentation: README status/table/commands/map, ROADMAP checkpoint/progress/task
@@ -1259,9 +1267,9 @@ Use this template (include actual paths/values, not just "tests passed"):
   plan/deploy role ARNs and repository variables are configured. GitHub production
   requires `ilancooke` review (self-review allowed), custom main branch rule
   `64412050`. Source preparation was merged as `43b7aab...`; successful main CI
-  [40330825407](https://github.com/ilancooke/finbot-earnings/actions/runs/40330825407)
+  [40330825407](https://github.com/ilancooke/finbot-evidence/actions/runs/40330825407)
   produced its exact artifact. User dispatched and approved
-  [Deploy 40393601425](https://github.com/ilancooke/finbot-earnings/actions/runs/40393601425).
+  [Deploy 40393601425](https://github.com/ilancooke/finbot-evidence/actions/runs/40393601425).
   Preparation passed; clean artifact/digest and disabled consumption matched the
   reviewed diff. Full release identities are preserved in RELEASE_RUNBOOK.
 - Deployment failure: Worker creation returned HTTP 400 because its reservation of
@@ -1397,9 +1405,9 @@ Use this template (include actual paths/values, not just "tests passed"):
   shared data are unchanged. Ignored build/recovery evidence/helpers remain local.
   The user commits/pushes directly to main; no branch or PR is required.
 - Release/exit criteria: protected Deploy
-  [40411219737](https://github.com/ilancooke/finbot-earnings/actions/runs/40411219737)
+  [40411219737](https://github.com/ilancooke/finbot-evidence/actions/runs/40411219737)
   succeeded from exact successful main
-  [CI 40410334898](https://github.com/ilancooke/finbot-earnings/actions/runs/40410334898).
+  [CI 40410334898](https://github.com/ilancooke/finbot-evidence/actions/runs/40410334898).
   Clean manifest, consumption_enabled=true; assembly SHA-256
   `d6e211a45b7970b723d32d00693cfb1bf8f859faf56ba9729bf7fe8916483488`;
   asset SHA-256 `e8e970ffa074829acd9b61e13610d01c9341d22728a049bbf14252ec66da7201`.
@@ -1492,7 +1500,7 @@ Primary handoff references:
   [contracts](docs/CONTRACTS.md), [architecture](docs/ARCHITECTURE.md),
   [runtime/release setup](docs/AWS_RUNTIME.md) and
   [current processing policy](docs/OFFLINE_PROCESSING.md).
-- [Producer-owned FilingReady contract](../finbot-filings/docs/FILING_READY.md).
+- [Producer-owned FilingReady contract](../finbot-discovery/docs/FILING_READY.md).
 - [Experiment report](../finbot-filing-evals/docs/MODEL_EXPERIMENT_REPORT.md),
   [candidate config](../finbot-filing-evals/configs/openai-luna-6-prompt-v6-sample-50.json),
   [v6 prompt](../finbot-filing-evals/prompts/eps-v6.txt) and
@@ -1591,11 +1599,11 @@ as accepted, silently skipped or automatically retried when they require review.
 
 ## Purpose and package boundaries
 
-`finbot-earnings` consumes complete stored `FilingReady` snapshots from
-`finbot-filings`, extracts earnings observations, applies a documented acceptance
+`finbot-evidence` consumes complete stored `FilingReady` snapshots from
+`finbot-discovery`, extracts earnings observations, applies a documented acceptance
 policy, persists processing outcomes and immutable filing-specific extraction
 events, and publishes accepted results. Discovery and document acquisition belong
-to `finbot-filings`. Cross-filing canonical aggregation is deferred under D04.
+to `finbot-discovery`. Cross-filing canonical aggregation is deferred under D04.
 
 The user prioritizes end-to-end discovery, extraction and reporting latency.
 Start work when a complete snapshot is ready and publish its accepted EPS without
@@ -1670,7 +1678,7 @@ their consequences, and distinguish them from implementation progress.
 | D08a | Do we retain the current cloud and release architecture? | **Approved 2026-10-25.** Retain producer SNS → earnings SQS → Python Lambda → earnings SNS → D06b inspection SQS. The worker reads all selected snapshot documents from existing source S3 storage, calls the approved direct OpenAI extractor, persists processing outcomes and immutable events in DynamoDB, then publishes accepted events immediately after persistence. Keep GitHub Actions/CDK releases, immutable Lambda versions behind a production alias and SQLite for offline development/tests. Measure queue, invocation, extraction and publication delays against the end-to-end latency priority. |
 | D08b | Which AWS account and region host the service? | **Approved 2026-10-25.** Use AWS account `559007813222`, region `us-east-1`, and earnings-owned stack `finbot-earnings-prod`. Reuse the configured upstream topic `finbot-prod-filing-ready` and existing finbot-filings source bucket (`finbot-prod-state-artifacts82dd59a1-8gt63rcgmaua` in the current configuration). Verify actual deployed resources, producer contract and permissions before release; committed configuration is not proof of deployment. |
 | D08c | How are provider credentials supplied and provisioned? | **Approved 2026-10-25: new dedicated secret.** Include setup of a new dedicated AWS Secrets Manager secret containing an OpenAI project credential. Deployment configuration references its ARN; the Lambda role can retrieve that specific secret at runtime with narrowly scoped permissions. Supply the value through secure setup, keeping it out of Git, logs, chat and documentation. Record only name/ARN, ownership and setup status. Verify the secret is populated and runtime access works before activation; no credential or secret has been created during this design discussion. |
-| D09a | Which filing population is processed, and is historical backfill required? | **Approved 2026-10-25.** Process new FilingReady snapshots received from finbot-filings across its configured issuer universe; finbot-filings owns company selection and discovery. Apply the agreed format/size policy to every snapshot, recording review outcomes for unsupported inputs. No separate earnings ticker list, automatic historical backfill or scan of existing S3 filings. Historical processing is an explicit operator action using complete immutable manifests and distinct work/run identity. |
+| D09a | Which filing population is processed, and is historical backfill required? | **Approved 2026-10-25.** Process new FilingReady snapshots received from `finbot-discovery` across its configured issuer universe; finbot-filings owns company selection and discovery. Apply the agreed format/size policy to every snapshot, recording review outcomes for unsupported inputs. No separate earnings ticker list, automatic historical backfill or scan of existing S3 filings. Historical processing is an explicit operator action using complete immutable manifests and distinct work/run identity. |
 | D09b | What happens to messages accumulated while consumption is disabled? | **Approved 2026-10-25.** Process all retained queued notifications when consumption is enabled, including those accumulated while disabled. Before activation inspect backlog size/age and estimate catch-up time/cost against the agreed release budget and latency requirements; resolve incompatibilities before enabling consumption. Never silently purge or skip retained messages. A large backlog can delay fresh filings, so report catch-up delay separately from normal operating latency. This handles notifications already delivered to earnings and does not introduce historical S3 backfill. |
 | D10a | What quality checks gate activation? | **Approved 2026-10-25: option 1, using the existing checked 50 filings.** Use the saved reviewed 50-filing v6 result (83/83 targets, 50/50 exact) as the launch extraction-quality baseline. A new 20-filing study is not a launch requirement. Verify that the production port preserves the tested prompt, schema, input preparation and inference settings through traceable code/configuration comparison and offline parity checks, pass software correctness/recovery tests, and confirm live EPS delivery to the inspection queue. Do not automatically repeat the complete paid 50-filing experiment solely for migration; justify targeted live parity checks under the agreed test budget when needed. Changes that materially alter tested behavior require evaluation in `finbot-filing-evals` before relying on the saved baseline. Preserve report/run references and implementation identity. The existing tuned sample is not held-out evidence or a universal accuracy guarantee. |
 | D10b | What paid-test budget and scope are authorized? | **Approved 2026-10-25: up to USD 5 total API spend.** Covers controlled integration and event-delivery tests plus justified targeted live parity checks. No new held-out campaign or blanket 50-filing rerun is required under D10a. Track usage/cost and remaining estimate; stop dispatching tests conservatively before the budget is exhausted and resolve unknown usage rather than treating it as free. Normal production and backlog processing are separate from this testing budget. This decision approves the scoped API test spend; cloud deployment/activation remains subject to D12. |
@@ -1714,7 +1722,7 @@ email. Full evidence is in RELEASE_RUNBOOK. Runtime code is unchanged by this
 record; original processing history remains intact. Resume with ordinary
 monitoring and the separate evaluation package, not another recovery batch.
 
-## Completion record — CI/CD phase 2 — 2026-12-27 Phoenix
+## Historical completion record — CI/CD phase 2 — 2026-12-27 Phoenix
 
 - Scope authorized: local earnings workflow/tooling/access/archive implementation
   and offline checks; installed cloud/GitHub changes are reserved for phase 4.
@@ -1733,7 +1741,8 @@ monitoring and the separate evaluation package, not another recovery batch.
 - Checks: full offline suite, compile, dependency/distribution build and privacy,
   target ZIP build, strict synthetic application/access synth, workflow lint and all
   seven scoped policies validated with no Access Analyzer findings. Current counts
-  and exact limitations are in the workspace phase-2 report.
+  and limitations describe this historical local-preparation checkpoint;
+  installed delivery is documented in [the delivery guide](docs/CICD_DELIVERY.md).
 - Pending: reviewed publication with delivery disabled, hosted Linux/Python 3.13
   native execution, current baseline archive seeding, access/GitHub installation,
   legacy privilege retirement and actual positive/negative provider-path proof.
@@ -1744,7 +1753,7 @@ monitoring and the separate evaluation package, not another recovery batch.
   delivery/runtime/history documents. Phase-0 specifications remain proposals.
 
 
-## Completion record — CI/CD phase 4 — 2026-12-27 Phoenix
+## Historical completion record — CI/CD phase 4 — 2026-12-27 Phoenix
 
 - Installed and enabled the reviewed GitHub Actions pipeline after draining the
   legacy deployment workflow. Routine source releases require a main push and
@@ -1768,6 +1777,7 @@ monitoring and the separate evaluation package, not another recovery batch.
   and diff checks; hosted native verification and real automatic deployment passed.
   No worker invocation, model call, queue read/replay, notification test or live
   rollback exercise was initiated. Production's existing normal consumption stayed enabled.
-- Resume ordinary releases through CI. The remaining cross-package rollout is
-  filings; this earnings milestone does not authorize starting it automatically.
-  See the workspace Phase 4 checkpoint for retained evidence and package handoff.
+- Discovery completed its rollout after this milestone.
+  This dated App-based rollout was superseded by the completed owner-reviewed-main
+  cutover and App retirement. Use [the delivery guide](docs/CICD_DELIVERY.md) and
+  [workspace closeout](../../CICD_CLOSEOUT.md) for current operation and evidence.

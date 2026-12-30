@@ -1,4 +1,4 @@
-# finbot-earnings event contracts
+# finbot-evidence event contracts
 
 Updated 2026-10-25 through Milestone 3. Input 1.0 remains unchanged. The
 [fiscal extractor](EXTRACTOR.md), `FiscalConsumer` and version-2 stores implement
@@ -10,15 +10,15 @@ historical records remain separate.
 
 ## FilingReady 1.0 — consumer expectations agreed 2026-10-14
 
-`finbot-filings` owns this shared notification contract and its implementation.
-The [producer-owned contract and design](../../finbot-filings/docs/FILING_READY.md)
+`finbot-discovery` owns this shared notification contract and its implementation.
+The [producer-owned contract and design](../../finbot-discovery/docs/FILING_READY.md)
 in the sibling workspace checkout is authoritative. This document records the
-matching input expected by `finbot-earnings`; keep its fields and hashing rules
+matching input expected by `finbot-evidence`; keep its fields and hashing rules
 aligned with that source.
 
 The producer source implements filing-level `FilingReady`; Milestone 6 read-only
 inspection verifies a genuine saved 35-member snapshot and its stored objects
-(see [release evidence](RELEASE_RUNBOOK.md#observed-prerequisites)). The target earnings subscription consumes only `filing.ready`
+(see [release evidence](RELEASE_HISTORY.md#observed-prerequisites)). The target earnings subscription consumes only `filing.ready`
 on the producer’s `finbot-prod-filing-ready` SNS topic (`FilingTopicArn` CDK
 output). Subscriptions to the old artifact-ready topic do not receive these events. Earnings owns the SQS subscription and the
 processing of the complete selected filing snapshot in one LLM request.
@@ -91,7 +91,7 @@ Snapshot contents and `ready_at` remain fixed across notification retries. Added
 attachments create a new snapshot; previously published inputs remain immutable.
 Delivery is at least once. The consumer must tolerate duplicate notifications.
 Producer-specific persistence and publication recovery are documented in
-`finbot-filings/docs/FILING_READY.md`, not in the earnings architecture.
+`finbot-discovery/docs/FILING_READY.md`, not in the earnings architecture.
 
 ### Deterministic snapshot identity
 

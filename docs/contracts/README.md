@@ -16,7 +16,7 @@ or new extraction-quality evidence.
 
 The checker below validates schemas, examples, copied-schema hash and canonical
 identity/provenance. It checks the specification, not production implementation
-parity or provider behavior. Run from the earnings repository using its `.venv`:
+parity or provider behavior. Run from `finbot-evidence` using its `.venv`:
 
 ```python
 from copy import deepcopy

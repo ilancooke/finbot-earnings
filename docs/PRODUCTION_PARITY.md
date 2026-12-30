@@ -120,7 +120,7 @@ The committed fingerprints contain only identities/hashes/timestamp spellings,
 dependency pins and the historical aggregate result, with no source text/images,
 target labels, response bodies or secrets.
 
-From `finbot-earnings`, with the saved data available read-only:
+From a matching v6 checkout of `finbot-evidence`, with the saved data available read-only:
 
 ```bash
 .venv/bin/python scripts/verify_production_parity.py \

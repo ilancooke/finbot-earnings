@@ -1,7 +1,11 @@
-# finbot-earnings
+# finbot-evidence
 
-The production pipeline is installed and enabled. For routine application changes,
-push to main and watch **CI** test, build and deploy the exact verified ZIP.
+This repository owns the earnings worker. The Python distribution remains
+`finbot-earnings` and the import namespace remains `finbot_earnings`.
+
+Production delivery is enabled after the [repository rename](docs/REPOSITORY_RENAME.md).
+To release, push routine application changes to main. **CI** tests, builds
+and deploys the exact verified ZIP.
 Infrastructure or settings changes require review of the private plan and GitHub
 approval. [Retry and compatible rollback](docs/RELEASE_RUNBOOK.md) use GitHub Actions.
 
@@ -13,8 +17,7 @@ retain owner review, and unsupported changes block. Earnings no longer uses the
 Deploy Guard App. See the [completed cutover and recovery](docs/CICD_POLICY_TRANSITION.md),
 [delivery setup](docs/CICD_DELIVERY.md) and [operator runbook](docs/RELEASE_RUNBOOK.md).
 
-For the planned [repository rename](docs/REPOSITORY_RENAME.md), keep the service
-and ZIP artifact names unchanged. Manual qualification requires main and
+The service and ZIP artifact names remain unchanged. Manual qualification requires main and
 `EARNINGS_DELIVERY_ENABLED=false` in addition to owner review and disabled automatic mode.
 
 The phase-0 inspection verified that discovery timestamp passthrough and complete
@@ -23,10 +26,10 @@ The phase-0 inspection verified that discovery timestamp passthrough and complet
 older inputs and saved events remain unchanged. This CI/CD work changes no event,
 extraction, provider, model or recovery behavior.
 
-This package consumes complete stored FilingReady snapshots from `finbot-filings`,
+This package consumes complete stored FilingReady snapshots from `finbot-discovery`,
 extracts reported and adjusted diluted EPS, persists all outcomes and publishes
 immutable `earnings.extracted` results. Low discovery-to-reporting latency is a
-priority. Discovery/acquisition belongs to `finbot-filings`; quality experiments
+priority. Discovery/acquisition belongs to `finbot-discovery`; quality experiments
 and golden-data review belong to `finbot-filing-evals`.
 
 
@@ -149,7 +152,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 git diff --check
 .venv/bin/python -m finbot_earnings.processing.demo \
-  --output-dir /tmp/finbot-earnings-fiscal-demo
+  --output-dir /tmp/finbot-evidence-fiscal-demo
 ```
 
 Choose a new demo directory. It uses the real frozen extractor/SDK over mocked
@@ -158,16 +161,9 @@ a duplicate is acknowledged without another read/call/send, and mixed HTML/PDF
 is reviewed before inference. Inspect JSON records, `published-events.jsonl` and
 `processing.sqlite3`. No credentials, provider calls or shared-data writes.
 Milestone 5 verification results are recorded in the roadmap completion record.
-With the saved baseline available, the read-only parity audit can also be rerun:
-
-```bash
-.venv/bin/python scripts/verify_production_parity.py \
-  --run ../../data/filing-evals/runs/20261023T145725Z-9ff8c84b
-```
-
-It checks saved artifacts and replays all 50 native responses over mocked HTTP;
-no credentials, provider calls, scoring or operational writes. Run the full offline suite for the current implementation; historical launch test
-counts describe their original checkpoints. See the parity document for fingerprints and limitations.
+The [historical parity audit](docs/PRODUCTION_PARITY.md) replays saved v6
+responses from a matching v6 checkout. The verifier deliberately rejects
+current v7 source. Use the offline suite above for current behavior.
 
 After updating an existing checkout, reinstall with the setup command above to
 refresh entry points and remove the retired `earnings` / `earnings-eval` scripts.
@@ -262,4 +258,4 @@ spend-alert system is implemented.
 | [Release runbook](docs/RELEASE_RUNBOOK.md) | Observed AWS/GitHub state, secure setup, release/activation, recovery and rollback |
 | [Production parity](docs/PRODUCTION_PARITY.md), `scripts/verify_production_parity.py` | Saved v6 baseline identities, compatible differences and read-only offline replay |
 | [Scope](docs/FUNCTIONAL_SCOPE.md), [decisions](docs/V0_DECISIONS.md), [contracts](docs/CONTRACTS.md), [architecture](docs/ARCHITECTURE.md) | Approved fiscal semantics and implemented boundaries |
-| [Producer FilingReady](../finbot-filings/docs/FILING_READY.md) | Authoritative upstream contract, owned by filings |
+| [Producer FilingReady](../finbot-discovery/docs/FILING_READY.md) | Authoritative upstream contract, owned by discovery |

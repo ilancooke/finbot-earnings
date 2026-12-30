@@ -9,12 +9,12 @@ below distinguish historical disabled rollout from current enabled operation.
 ## Recovery and disabled release
 
 The first protected Deploy
-[40393601425](https://github.com/ilancooke/finbot-earnings/actions/runs/40393601425)
+[40393601425](https://github.com/ilancooke/finbot-evidence/actions/runs/40393601425)
 failed because the account's total/unreserved Lambda concurrency is 10/10 and it
 cannot allocate the requested reservation of two. The user chose shared capacity,
 keeping the SQS source maximum at two. Fix commit
 `829d1a98a36e36e68cac6b8f3939b0f29fc584f7` passed
-[main CI 40397320222](https://github.com/ilancooke/finbot-earnings/actions/runs/40397320222).
+[main CI 40397320222](https://github.com/ilancooke/finbot-evidence/actions/runs/40397320222).
 
 The user removed the failed stack record with the eight survivors' Retain policies
 intact. Reviewed import change set
@@ -25,7 +25,7 @@ Recovered stack ARN:
 `arn:aws:cloudformation:us-east-1:559007813222:stack/finbot-earnings-prod/936a6ac0-d180-11f1-a965-12ffd3ec13f5`.
 No retained resource identity or contents were discarded.
 
-User-approved [Deploy 40402075873](https://github.com/ilancooke/finbot-earnings/actions/runs/40402075873)
+User-approved [Deploy 40402075873](https://github.com/ilancooke/finbot-evidence/actions/runs/40402075873)
 succeeded from that exact main CI artifact, with source_dirty=false and
 consumption_enabled=false. Independently verified artifact identities:
 
@@ -144,9 +144,9 @@ all admitted inputs or other projects sharing organization limits.
 ## Protected activation
 
 Main commit `3e1949bf5047862698be7c3650463f498c30993f` passed
-[CI 40410334898](https://github.com/ilancooke/finbot-earnings/actions/runs/40410334898).
+[CI 40410334898](https://github.com/ilancooke/finbot-evidence/actions/runs/40410334898).
 The user reviewed the exact artifact and approved
-[Deploy 40411219737](https://github.com/ilancooke/finbot-earnings/actions/runs/40411219737),
+[Deploy 40411219737](https://github.com/ilancooke/finbot-evidence/actions/runs/40411219737),
 which succeeded. Manifest: source_dirty=false, consumption_enabled=true, the same
 frozen fiscal config and Lambda asset listed above, assembly SHA-256
 `d6e211a45b7970b723d32d00693cfb1bf8f859faf56ba9729bf7fe8916483488`.

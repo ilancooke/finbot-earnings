@@ -204,13 +204,13 @@ outcome/event commits in the new stores; see OFFLINE_PROCESSING. It enforces the
 
 ## Offline verification
 
-From the earnings repository:
+From `finbot-evidence`:
 
 ```bash
 .venv/bin/python -m pytest tests/test_fiscal_extractor.py
 .venv/bin/python -m compileall -q src tests infra scripts
 .venv/bin/python -m pytest
-.venv/bin/python -m build --no-isolation --outdir /tmp/finbot-earnings-m2-dist
+.venv/bin/python -m build --no-isolation --outdir /tmp/finbot-evidence-m2-dist
 .venv/bin/python -m pip check
 git diff --check
 ```

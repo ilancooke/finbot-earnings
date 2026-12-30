@@ -13,7 +13,7 @@ From the package root, using its own environment:
 .venv/bin/python -m compileall -q src tests infra scripts
 .venv/bin/python -m pytest
 .venv/bin/python -m finbot_earnings.processing.demo \
-  --output-dir /tmp/finbot-earnings-fiscal-demo
+  --output-dir /tmp/finbot-evidence-fiscal-demo
 ```
 
 Choose a new directory. The demo uses the real frozen extractor and OpenAI SDK
@@ -29,7 +29,7 @@ Inspect `filing-ready.json`, `synthetic-documents/`, `processing-record.json`,
 
 ```bash
 .venv/bin/python -m finbot_earnings.processing.operator \
-  --sqlite /tmp/finbot-earnings-fiscal-demo/processing.sqlite3 list accepted
+  --sqlite /tmp/finbot-evidence-fiscal-demo/processing.sqlite3 list accepted
 ```
 
 `earnings-ops` is the installed equivalent. Reinstall editable entry points after

@@ -10,8 +10,12 @@ shared release storage/tooling, historical authorization/qualification objects a
 release receipts remain. Current proof validation still needs those old evidence
 objects. Routine delivery and recovery use the installed owner-reviewed-main policy.
 
-The pipeline is installed and enabled after the separately authorized Phase 4
-rollout. Routine main pushes deploy their exact native-tested CI ZIP through the
+**Delivery enabled after the [repository rename](REPOSITORY_RENAME.md).**
+The identity pin now selects `ilancooke/finbot-evidence`. The historical v2 proof
+belongs to the former identity. The installed v3 proof links that authorization
+to the new access fingerprint and fresh qualification. Keep the original proof intact.
+
+Routine main pushes deploy their exact native-tested CI ZIP through the
 restricted application executor. Infrastructure/settings changes retain owner
 review. The original production ZIP is privately archived, the legacy deployment
 identities are retired with explicit deny policies, and all three main-only
@@ -25,14 +29,14 @@ remains a historical proposal, not standing cloud authorization.
 ## Completed rollout evidence
 
 Reviewed migration
-[52182285962](https://github.com/ilancooke/finbot-earnings/actions/runs/52182285962),
+[52182285962](https://github.com/ilancooke/finbot-evidence/actions/runs/52182285962),
 actual restricted-role qualification
-[52182808002](https://github.com/ilancooke/finbot-earnings/actions/runs/52182808002)
+[52182808002](https://github.com/ilancooke/finbot-evidence/actions/runs/52182808002)
 and normal main-push acceptance
-[52183326785](https://github.com/ilancooke/finbot-earnings/actions/runs/52183326785)
+[52183326785](https://github.com/ilancooke/finbot-evidence/actions/runs/52183326785)
 passed. The application acceptance required no manual deployment approval and
 preserved enabled consumption and fiscal/runtime settings. Repository flag
-`EARNINGS_DELIVERY_ENABLED` and automatic mode are enabled. One-time installation,
+`EARNINGS_DELIVERY_ENABLED` and automatic mode were enabled at that checkpoint. One-time installation,
 seed and qualification instructions below are not routine release steps.
 
 ## Phase-0 baseline and preserved behavior
@@ -268,10 +272,15 @@ A completed rollback may change timestamps and revision tokens. The recovery
 comparison still checks stack identity, executor, application, configuration,
 permissions and trigger or service state. Active updates, failed rollbacks and
 incompatible releases block. Keep runtime health checks and access fingerprint
-verification in each job. The current schema-2 proof requires actual
+verification in each job. The historical schema-2 proof requires actual
 `pointer_scope_verified` and versioned owner-reviewed-main gate evidence. It makes
 no independent-App protection claim; original immutable qualification and old
 authorization remain historical. Fresh examples contain no affirmative checks.
+
+For `finbot-evidence`, schema 3 adds the new identity, current access fingerprint
+and a separate qualification. The validator checks the previous proof by reversing
+only the three expected environment subjects in memory. Live roles trust only the
+new name. Keep both generations of versioned evidence available.
 
 The following App procedure records the original Phase 4 installation and is
 superseded for earnings by Step 4. Do not reinstall its rules or tooling pins.
@@ -315,7 +324,7 @@ replace qualification.
 ## Verified simplification acceptance
 
 Step 4 published the policy implementation with earnings delivery disabled and
-required exact hosted CI [52314539957](https://github.com/ilancooke/finbot-earnings/actions/runs/52314539957),
+required exact hosted CI [52314539957](https://github.com/ilancooke/finbot-evidence/actions/runs/52314539957),
 including native Linux/Python 3.13 ZIP verification. The private administrator
 transition reused actual original permission/provider qualification only after
 unchanged access, provider source/toolchain, healthy receipt and new gates were
@@ -324,7 +333,7 @@ in all three environments. Existing evidence was not changed or relabeled.
 No IAM grant or runtime setting changed. Fresh clients verified proof/access and
 unchanged runtime/receipt before reopening the delivery flag.
 
-Normal main CI [52315767982](https://github.com/ilancooke/finbot-earnings/actions/runs/52315767982)
+Normal main CI [52315767982](https://github.com/ilancooke/finbot-evidence/actions/runs/52315767982)
 then deployed a harmless package-description change automatically, without App or
 manual application approval. Exact tested/archived bytes, fiscal/provider settings,
 production alias and enabled mapping were verified. The subsequent documentation-only

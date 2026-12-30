@@ -4,8 +4,7 @@ This file preserves the previous runbook and its original observations. The phas
 inspection found discovery passthrough and v7-v3 capacity already deployed; older
 "prepared" wording below is historical. Original launch, replay and subscription
 procedures are completed history and must not be repeated during a routine release.
-Use [the current runbook](RELEASE_RUNBOOK.md) for delivery. Existing cloud procedures
-remain in force until the separately authorized pipeline migration.
+Use [the current runbook](RELEASE_RUNBOOK.md) for delivery. The pipeline migration is complete.
 
 # Reviewed release and initial activation
 
@@ -128,8 +127,8 @@ self-review allowed, and exactly the main branch rule (ID `64412050`). These wer
 configured by the user through the step-by-step commands, not by AWS MCP mutation.
 
 Merged source `43b7aab673bed212b9283bcf6eae35b59ed384bd` passed
-[main CI 40330825407](https://github.com/ilancooke/finbot-earnings/actions/runs/40330825407).
-The user approved [Deploy 40393601425](https://github.com/ilancooke/finbot-earnings/actions/runs/40393601425)
+[main CI 40330825407](https://github.com/ilancooke/finbot-evidence/actions/runs/40330825407).
+The user approved [Deploy 40393601425](https://github.com/ilancooke/finbot-evidence/actions/runs/40393601425)
 after its prepare job validated the exact clean CI artifact. Release asset SHA-256
 was `e8e970ffa074829acd9b61e13610d01c9341d22728a049bbf14252ec66da7201`;
 assembly SHA-256 was `7d1559a53318b8334a0b0bce84e214b8ed3b58de79f1ff8ca757c42857a11bed`.
@@ -199,7 +198,7 @@ GitHub API inspection found public repository ID `1350331204`, owner ID `8453151
 OIDC `use_default=true`, `use_immutable_subject=true`, prefix
 `repo:ilancooke@8453151/finbot-earnings@1350331204`. Production environment lookup
 returned HTTP 404; repository Actions variables are empty. Existing main CI
-[40267303486](https://github.com/ilancooke/finbot-earnings/actions/runs/40267303486)
+[40267303486](https://github.com/ilancooke/finbot-evidence/actions/runs/40267303486)
 succeeded at `abc33ca2fd6b120f044fc0ce02b985353a439be5` before these changes;
 it is **not** a release artifact for this work.
 

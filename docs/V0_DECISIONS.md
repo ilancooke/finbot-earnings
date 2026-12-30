@@ -1,4 +1,4 @@
-# finbot-earnings launch decisions and acceptance
+# finbot-evidence — earnings worker launch decisions and acceptance
 
 Updated 2026-10-25 for Milestone 1. Filename retained for existing links. The
 approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented

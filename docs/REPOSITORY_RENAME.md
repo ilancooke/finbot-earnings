@@ -1,14 +1,16 @@
 # Earnings repository rename
 
-**Preparation only.** Keep the active pin at `finbot-earnings` until cutover.
-Complete and rehearse the authorization renewal and recovery tooling before
-renaming. This procedure assumes one maintenance window. Delivery can remain
-unavailable while the operator investigates a failed check. Leave the Lambda
-event mapping and queues alone.
+**Migration complete.** The active pin is `finbot-evidence`. Preparation and
+the pin change passed CI with delivery skipped. All three trusts were updated
+in place. [Qualification 52672162284](https://github.com/ilancooke/finbot-evidence/actions/runs/52672162284)
+passed and the linked authorization is installed. [Controlled delivery 52674859818](https://github.com/ilancooke/finbot-evidence/actions/runs/52674859818)
+passed at `9fa7078`. Delivery is enabled and the merge freeze has ended.
+The procedure below records the cutover.
+Do not repeat preparation, qualification or installation.
 
 ## What changes
 
-At cutover change only `REPOSITORY_NAME` in `scripts/repository_identity.py`
+The cutover changes only `REPOSITORY_NAME` in `scripts/repository_identity.py`
 to `finbot-evidence`. Confirm repository ID 1350331204 and owner ID 8453151
 before and after the in-place rename. Never accept both names concurrently.
 The release coordinator and artifact selector check the full name, numeric IDs
@@ -59,9 +61,10 @@ checks. Never relabel stored evidence.
 5. Bind the new proof to fresh qualification, verified gates, new access and
    the immutable previous authorization. Verify all three environment writes.
    After approval, reopen under the freeze and run the coordinator against
-   exact main CI. Returning from the qualification key to the standard ZIP
-   key may cause a code-only update with identical bytes. Review the expected
-   route before dispatch. Close delivery on failure or unexpected routing.
+   exact main CI. Compare the CI ZIP with the retained ZIP. During this rename,
+   six dependency launchers incorporated the new runner path and their RECORD
+   checksums changed. The new digest required a Lambda version and alias update.
+   Review the expected route before dispatch. Close delivery on failure or unexpected routing.
    Verify receipt, code, mapping, alarms and queues before lifting the freeze.
 
 ## Stop and recover
