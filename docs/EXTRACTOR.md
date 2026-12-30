@@ -1,9 +1,6 @@
-# Isolated fiscal EPS extractor — Milestone 2
+# Fiscal EPS extractor
 
-Implemented 2026-10-25 in `finbot_earnings.processing.fiscal`. Milestone 3
-now integrates this frozen boundary through `FiscalConsumer`, version-2 stores,
-the demo and `earnings-ops`. Legacy runtime modules are removed in Milestone 4. The extractor does
-not publish events, claim work, load `.env`, fetch web resources or write files.
+`finbot_earnings.processing.fiscal` provides the extractor used by the worker and offline demo.
 
 ## API and receipt
 
@@ -14,14 +11,7 @@ live in `src/finbot_earnings/processing/fiscal/resources/` and ship in the wheel
 Changing behavior requires a new configuration version and digest; do not rewrite
 the initial version after it has identified persisted work.
 
-The 2026-12-05 v2 preparation update replaces the raster filename/header agreement
-rule with verified byte-format detection. Its preparation identity is
-`filing-html-text-images-v2`; model, prompt, schema, dependencies and limits remain
-unchanged. Canonical config SHA-256:
-`ba337b17db0f07d329632ac99048ae514c6012a0013f5ce4cf2982678312928f`.
-The original v1 identity and saved results remain historical evidence. New
-configuration identities produce distinct work/events; this change does not
-automatically replay prior results or clear upstream terminal checkpoints.
+Current preparation uses `filing-html-text-images-v4`. Preserve earlier configuration identities and saved results.
 
 `make_client(api_key, http_client=None)` requires explicit credential injection.
 `OpenAIFiscalExtractor(client).extract(filing, source, run_id="initial", attempt=1)`
@@ -64,7 +54,7 @@ failures are terminal. `insufficient_quota` is terminal even with HTTP 429.
 ## Issuer identity admission and audit-only evidence
 
 Current source uses `eps-v7`, `filing-html-text-images-v4`, and
-`openai-luna-fiscal-v3`, frozen as `eps-openai-luna-v7-v2`. Preparation and model
+`openai-luna-fiscal-v3`, introduced in `eps-openai-luna-v7-v2` and retained in v7-v3. Preparation and model
 requests are unchanged from v7-v1: before hidden inline-XBRL metadata is removed,
 preparation collects registrant identity, bounded visible cover signals and
 supported unsegmented target-company tagged EPS facts. These facts remain model
@@ -190,17 +180,11 @@ and counting at most three attempts for transient failures; attempt 3 returns
 `retryable=false`, and ordinals outside 1–3 are rejected. The adapter has no retry
 loop and cannot enforce a durable budget without the version-2 store. A timeout can
 have unknown charges; a crash before receipt persistence can require another call.
-The client timeout remains 120 seconds. Worker/queue/lease timing must be reconciled
-with this in Milestones 3/6.
 
-Pins in `pyproject.toml` and the config: OpenAI 2.54.0, httpx 0.28.1, html5lib 1.1,
-webencodings 0.6.1, six 1.17.0, Pillow 12.3.0 and jsonschema 4.26.0.
-Milestone 6 pins and verifies the fiscal Linux dependency bundle; disabled rollout,
-protected activation, actual queue-triggered delivery and duplicate reuse passed.
-See [AWS_RUNTIME.md](AWS_RUNTIME.md). The 2-MiB response plus byte-exact body/manifest/config
-**will not fit one DynamoDB item**. Milestone 3 implements bounded immutable chunk splitting and atomic pointer/
-outcome/event commits in the new stores; see OFFLINE_PROCESSING. It enforces the
-240-KiB event reservation before publication. Do not use the old small-item store.
+The provider timeout is 120 seconds. See [runtime timing](ARCHITECTURE.md#runtime-resources)
+and [chunked persistence](OFFLINE_PROCESSING.md#identity-history-and-storage).
+CI verifies the pinned Linux dependencies. Saved v6 parity results apply only to
+that historical configuration.
 
 ## Offline verification
 
@@ -220,17 +204,3 @@ Coverage includes exact settings, 34 original images, table/multi-attachment tex
 all supported image encodings, unsupported mixtures, every bound category,
 malformed/native/schema output, refused/incomplete output, usage and transient/
 permanent failure handling. This is software verification, not a paid quality run.
-
-Read-only inspection of the saved 50 input packages found maxima of five HTML
-documents, 34 images, 5,312,094 source bytes, 5,300,624 bytes in one HTML file,
-521,300 prepared text bytes, 456,017 bytes in one image, 1,440,075 image pixels and
-1,365 pixels on the longest side. Under historical v6 preparation, all 50 were prepared by this port and passed
-the frozen input bounds; original file hashes were checked. See ROADMAP's
-Milestone 2 completion record for request/token maxima and HON details. No labels,
-predictions, scores or shared files were changed. Milestone 5 completed the broader
-[production parity/recovery gate](PRODUCTION_PARITY.md): all 50 serialized SDK
-requests match the independent reference after only equivalent timestamp spelling
-in 37 contexts, and all saved native responses/83 observations pass unchanged.
-The verified token-estimate maximum is 546,849 with canonical timestamps. Live
-Linux packaging/parity pass offline; initial provider access/direct delivery are verified; enabled queue-triggered
-delivery remains Milestone 6.

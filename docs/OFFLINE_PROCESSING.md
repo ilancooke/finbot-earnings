@@ -1,6 +1,6 @@
 # Offline filing processing
 
-Updated 2026-10-26 after Milestone 6 completion. `FiscalConsumer` connects the frozen
+`FiscalConsumer` connects the frozen
 OpenAI boundary to fiscal acceptance, durable storage and `earnings.extracted`
 publication. Normal tests and the demo are offline. Superseded acquisition, Nova and evaluation code is removed; historical records
 and shared-data artifacts remain preserved separately.
@@ -182,11 +182,4 @@ requested limit. It reports SQS `SentTimestamp` separately from the inspected SN
 body; this is not a permanent archive or a claim of subscriber processing time.
 The inspection queue and operator policies are deployed. Direct-smoke and actual
 enabled queue-triggered output receipts are verified, as is duplicate reuse without
-another provider call/publication. Milestone 6 is complete; see
-[RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md).
-
-Timing provenance includes first claim/readiness delay, reservations, receipt-save
-and outcome timestamps, receipt preparation/extraction durations, last publication
-start/duration and readiness-to-ack delay. These can include backlog catch-up;
-`filed_at` is not discovery time. Detailed live queue/invocation metrics, alerts,
-quotas and tuning remain release/operational verification.
+another provider call/publication. See [deployment](DEPLOYMENT.md).

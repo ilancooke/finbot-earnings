@@ -1,6 +1,6 @@
 # finbot-evidence event contracts
 
-Updated 2026-10-25 through Milestone 3. Input 1.0 remains unchanged. The
+Input 1.0 remains unchanged. The
 [fiscal extractor](EXTRACTOR.md), `FiscalConsumer` and version-2 stores implement
 the response, acceptance, identity and `earnings.extracted` contract below.
 [OFFLINE_PROCESSING.md](OFFLINE_PROCESSING.md) records physical storage and CLI.
@@ -18,7 +18,7 @@ aligned with that source.
 
 The producer source implements filing-level `FilingReady`; Milestone 6 read-only
 inspection verifies a genuine saved 35-member snapshot and its stored objects
-(see [release evidence](RELEASE_HISTORY.md#observed-prerequisites)). The target earnings subscription consumes only `filing.ready`
+(see [release evidence](https://github.com/ilancooke/finbot-evidence/blob/43524394891e7ddaa73a2038f2003909ec163b76/docs/RELEASE_HISTORY.md#observed-prerequisites)). The earnings subscription consumes only `filing.ready`
 on the producer’s `finbot-prod-filing-ready` SNS topic (`FilingTopicArn` CDK
 output). Subscriptions to the old artifact-ready topic do not receive these events. Earnings owns the SQS subscription and the
 processing of the complete selected filing snapshot in one LLM request.
@@ -134,7 +134,7 @@ Null is allowed only for annual `fiscal_quarter`. Booleans are not fiscal intege
 No calendar dates, classification, quote, source ID, confidence or share-basis
 field. Do not add them to the tested model response. Empty arrays are valid.
 Local business checks require one period across both arrays and uniqueness per
-metric/currency/period, beyond JSON Schema. See [acceptance policy](V0_DECISIONS.md#acceptance-policy).
+metric/currency/period, beyond JSON Schema. See [acceptance policy](DECISIONS.md#acceptance-policy).
 
 Quarterly means one standalone fiscal quarter. Annual means an affirmatively
 complete fiscal year, including a 52/53-week year. YTD/multiquarter aggregations
@@ -153,7 +153,8 @@ Milestone 2 implements and tests this compilation and request settings.
 
 Milestone 2 froze `eps-openai-luna-v6-v1`. The 2026-12-05 image-validation update
 froze `eps-openai-luna-v6-v2`. The issuer-attribution update froze
-`eps-openai-luna-v7-v1`. The audit-only evidence update freezes
+`eps-openai-luna-v7-v1`. The audit-only evidence update introduced `eps-openai-luna-v7-v2`.
+The complete 6-K capacity update uses
 `eps-openai-luna-v7-v3` in the isolated extractor's
 `resources/configuration.json`; it is distinct from the legacy configuration
 dataclass. [EXTRACTOR.md](EXTRACTOR.md) specifies its bounds, receipt API and pins.
@@ -383,7 +384,7 @@ publication effects visible. Operator command syntax is in OFFLINE_PROCESSING.
 The retired runtime accepted `eps-v0` classification/facts with evidence/period-end
 dates and emitted `earnings.validated` / `1.0`: company-period `event_id`, integer
 `revision`, `facts`, `source_snapshots`, `validated_at`, `validation_policy`.
-Milestone 4 removes that runtime, its independent prose validator and canonical
+Milestone 4 removed that runtime, its independent prose validator and canonical
 reconciliation. Preserve its existing stored records and historical shared-data
 artifacts. The current consumer and demo use fiscal arrays exclusively; the
 [offline processing guide](OFFLINE_PROCESSING.md) describes their separate storage.
@@ -393,7 +394,7 @@ the contract. Never parse old payloads as the new family, relabel them as extrac
 migrate/rewrite old jobs or automatically republish history. New work/record
 namespaces and configuration hashes prevent legacy completions suppressing new
 runs. No older published-schema consumer compatibility is promised. Inspect actual
-stored cloud state before Milestone 6 release decisions; source configuration is
+stored cloud state before releases; source configuration is
 not proof of deployed state.
 
 ## Reference identity

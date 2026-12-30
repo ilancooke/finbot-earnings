@@ -1,6 +1,6 @@
-# Milestone 1 contract specifications
+# Contract specifications
 
-These files specify the approved launch contract. The isolated Milestone 2 extractor
+These files specify the approved launch contract. The isolated extractor
 loads its own byte-exact packaged fiscal schema; the fiscal consumer uses that packaged schema. Runtime event fixtures validate
 against the documentation event schema in tests; legacy stored history stays separate. [CONTRACTS.md](../CONTRACTS.md) explains the business rules and
 compatibility boundary. Synthetic examples are not deployable input/configuration
@@ -86,7 +86,7 @@ empty_event['extraction'] = {'reported_diluted_eps': [], 'adjusted_diluted_eps':
 assert not Draft202012Validator(event_schema).is_valid(empty_event)
 for case in data['input_cases']:
     assert case['inference_calls'] == case['events'] == 0
-paths = [Path('README.md'), Path('ROADMAP.md'), *Path('docs').glob('*.md'), root / 'README.md']
+paths = [Path('README.md'), Path('AGENTS.md'), *Path('docs').glob('*.md'), root / 'README.md']
 links = 0
 for path in paths:
     for target in re.findall(r'(?<!!)\[[^\]]+\]\(([^)]+)\)', path.read_text()):

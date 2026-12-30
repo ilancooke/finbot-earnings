@@ -1,11 +1,7 @@
-# finbot-evidence — earnings worker launch decisions and acceptance
+# Earnings worker decisions
 
-Updated 2026-10-25 for Milestone 1. Filename retained for existing links. The
-approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented
-`FiscalConsumer` now implements the fiscal policy. Milestone 4 removes the legacy
-`eps-v0`/`explicit-prose-v1` runtime; historical stored records remain separate.
-[CONTRACTS.md](CONTRACTS.md) owns exact fields/identity/schemas;
-[ROADMAP.md](../ROADMAP.md#decision-register--d01d12-approved) owns approvals.
+The fiscal consumer supersedes the original v0 worker. Legacy records remain separate.
+See [contracts](CONTRACTS.md) for fields and [the launch register](https://github.com/ilancooke/finbot-evidence/blob/43524394891e7ddaa73a2038f2003909ec163b76/ROADMAP.md#decision-register--d01d12-approved) for original approvals.
 
 ## Version register
 
@@ -20,10 +16,10 @@ approved D01–D12 target **supersedes the 2026-10-14 v0 target**. Implemented
 | Acceptance policy | `fiscal-eps-acceptance-v1` |
 | Output | `earnings.extracted` / `1.0`, new event family |
 | Work/record namespaces | `earnings-work:v2` / `earnings-processing:v2` |
-| Configuration version | Prepared `eps-openai-luna-v7-v3`, complete-package capacity; deployed v7-v2 remains recorded in the release runbook |
+| Configuration version | `eps-openai-luna-v7-v3`, complete-package capacity |
 
 The isolated port implements preparation/transport with [hashes, pins and bounds](EXTRACTOR.md).
-Milestone 3 integrates that boundary with version-2 storage, transactional
+The consumer integrates that boundary with version-2 storage, transactional
 status partitions and CLI; see OFFLINE_PROCESSING. No target version aliases a legacy record.
 
 ## Audit-only evidence decision — 2026-12-06
@@ -47,7 +43,7 @@ request: strict `earnings_eps` structured output, medium reasoning,
 `service_tier=default`, implicit prompt cache with `ttl=30m`. The evals candidate
 uses a 120-second timeout and one SDK retry. The port retains that timeout but
 uses zero SDK retries and at most three application attempts, durably
-reserved and counted by the version-2 stores in Milestone 3. No model fallback/repair or
+reserved and counted by the version-2 stores. No model fallback/repair or
 fabricated legacy classification/evidence fields.
 
 These settings describe the checked local reference, not verified account access.
@@ -144,6 +140,3 @@ exhausted inputs remain inspectable/redrivable.
 
 Preserve old `earnings.validated` / `1.0` company-period revisions and POC state
 separately. No automatic migration, merge, overwrite or legacy republication.
-Milestone 2 maintains the frozen boundary; Milestone 3 now connects the fiscal
-consumer without modifying legacy records. Milestone 4 removes the legacy evaluation mode/endpoint; experiments
-remain in `finbot-filing-evals`.

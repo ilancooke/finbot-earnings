@@ -1,16 +1,10 @@
-# finbot-evidence target architecture and processing behavior
+# Evidence processing architecture
 
-Updated 2026-10-26 after Milestone 6 completion. Fiscal consumer, stores, publication
-and CLI are deployed with the SQS trigger enabled. A genuine TSM snapshot passed
-queue-triggered extraction and output SQS receipt; duplicate delivery reused its
-result without another provider call or publication. The earlier HON direct smoke
-also covered 34 original images. [AWS_RUNTIME.md](AWS_RUNTIME.md) and
-[release evidence](RELEASE_EVIDENCE.md) record deployed settings and live checks.
-[FUNCTIONAL_SCOPE.md](FUNCTIONAL_SCOPE.md) owns scope, [V0_DECISIONS.md](V0_DECISIONS.md)
-acceptance, [CONTRACTS.md](CONTRACTS.md) fields/identity, and [ROADMAP.md](../ROADMAP.md)
-sequence and approvals.
+The earnings worker consumes complete snapshots and publishes accepted diluted
+EPS. See [contracts](CONTRACTS.md) for identity and [decisions](DECISIONS.md)
+for acceptance. [Deployment](DEPLOYMENT.md) covers releases and recovery.
 
-## Target composition
+## Production flow
 
 ```mermaid
 flowchart LR
@@ -26,17 +20,6 @@ flowchart LR
     Worker --> Ops[Timing/usage logs and operational alarms]
 ```
 
-Retain SNS/SQS/Python Lambda/DynamoDB/CDK/GitHub delivery and SQLite offline tests.
-The inspection queue and dedicated secret are target additions, not verified live
-resources. Producer bucket/topic remain producer-owned. Sources remain immutable
-in producer storage; raw responses, full manifests, usage and processing provenance
-remain accessible through durable processing references.
-
-Target account `559007813222`, `us-east-1`, stack `finbot-earnings-prod`. Inspect
-actual resources and preserve stateful logical IDs before release. Worker retrieves
-only its dedicated secret through an ARN with narrowly scoped access. Never embed
-credentials in source, templates, output, logs or release evidence.
-
 ## Complete input and extractor boundary
 
 Validate the producer's immutable selected [FilingReady](../../finbot-discovery/docs/FILING_READY.md)
@@ -50,11 +33,11 @@ The isolated extractor's [frozen bounds](EXTRACTOR.md#frozen-bounds-and-unsuppor
 cover the HON 34-image case and now apply to the fiscal consumer.
 
 A small injected extractor returns the fiscal v2 object, native response, usage
-and timing/request provenance. Milestone 2 implements
+and timing/request provenance. The worker calls
 `processing.fiscal.OpenAIFiscalExtractor.extract(filing, source, run_id=..., attempt=...)`
 returning a serializable receipt. Schema-valid `extracted` is distinct from
 business acceptance; `FiscalConsumer` now commits acceptance and publication.
-Use tested prompt/schema/preparation/settings in V0_DECISIONS, traceably ported
+Use tested prompt/schema/preparation/settings in DECISIONS, traceably ported
 from evals without sibling imports or evaluation-app dependency. No invented
 classifier/evidence fields to fit old interfaces.
 
@@ -69,7 +52,7 @@ conflict gate delays another filing's accepted event.
 Claims expire; every owned checkpoint checks token/expiry. Preserve SQLite
 transactions and equivalent DynamoDB conditional/transactional guarantees. Save
 response before acceptance. Commit outcome, immutable event and publication intent
-atomically. No target company-period HEAD/revision. Milestone 3 implements `EPS2#` work/event/blob/config/status partitions and
+atomically. No target company-period HEAD/revision. The repository uses `EPS2#` work/event/blob/config/status partitions and
 SQLite `fiscal_v2_items`, preserving legacy jobs/events. Strong status queries
 need no GSI or scan; bounded immutable blobs avoid oversized transactions.
 
@@ -99,42 +82,88 @@ Review/empty outcomes require explicit new-run processing following inspection.
 Never mutate or automatically republish legacy canonical events. New accepted
 runs publish even if EPS is unchanged.
 
-Response/event/item bounds remain finite. Milestones 2–3 implement finite limits and chunked storage
-without losing provenance or partially committing a filing. Do not assume
-the existing small DynamoDB response budget fits the new native response. If
-storage overflow needs another durable mechanism, document that engineering choice
-before relying on it; this milestone does not mandate an application bucket.
+See [storage and recovery](OFFLINE_PROCESSING.md) for durable chunking and limits.
 
-## Operations, latency and releases
+## Implemented fiscal entry point
 
-Milestone 3 implements CLI inspection/listing, checkpoint retry, fresh extraction and
-output-queue inspection, with inference/publication effects clear. Experiments
-remain in `finbot-filing-evals`. Verify port parity against the saved 50-filing v6
-baseline in Milestone 5; no automatic paid repeat campaign.
+`finbot_earnings.processing.lambda_handler.handler` validates the expected SQS
+queue and wrapped SNS FilingReady origin, checks remaining invocation time, and
+returns partial batch failures. Cached `runtime()` builds `FiscalConsumer`,
+`DynamoDBFiscalRepository`, `FiscalS3Documents`, `SecretFiscalExtractor` and
+`SNSPublisher`. Clients use connect/read timeouts of 3/10 seconds and two total
+AWS SDK attempts. The frozen provider client uses 120 seconds and zero SDK retries.
+No clients, `.env` or credentials are resolved at import time.
 
-Measure `ready_at` to first publication acknowledgment and queue/input/extraction/
-persistence/publication stages. `filed_at` is SEC acceptance, not discovery; only
-measure discovery/acquisition with real timestamps. Report unavailable data and
-backlog catch-up separately. Launch-and-measure has no hard numeric SLA. Choose
-finite concurrency/timeouts/leases/visibility/retries consistent with real provider
-quotas and observed traffic. Fiscal CDK settings and scoped permissions are now prepared in Milestone 6.
+The dedicated secret is resolved only for a reserved extraction attempt through
+`GetSecretValue(SecretId=<ARN>, VersionStage="AWSCURRENT")`. Its **SecretString is
+the plain OpenAI project credential**, not JSON. The provider client is scoped to
+that attempt, so redrive sees a rotated key. Credential values never enter config,
+receipts, errors or logs. Inspection/duplicate/publication recovery does not fetch
+the secret. CDK scopes runtime permission to that exact secret ARN; secure population and runtime retrieval are verified by the direct smoke.
 
-Alarms cover processing/publication failures, dead letters, excessive queue delay
-and worker errors. Earnings alarm SNS delivers to `ilancooke@gmail.com`; confirm
-setup/delivery before activation. Review/empty outcomes are visible in CLI. Retain
-usage and cost estimates, without application spend caps/alerts/funding automation.
-User-managed OpenAI funding is separate from the cumulative USD 5 API test ledger.
+| Environment variable | Fiscal source runtime contract |
+| --- | --- |
+| `EARNINGS_TABLE_NAME` | Existing earnings table with `pk`/`sk`; new `EPS2#` namespace |
+| `EARNINGS_SOURCE_BUCKET` | Only allowed source bucket |
+| `FILING_READY_TOPIC_ARN` | Required wrapped-notification SNS origin |
+| `EARNINGS_QUEUE_ARN` | Required SQS event-source ARN |
+| `EARNINGS_TOPIC_ARN` | Output topic for `earnings.extracted` |
+| `EARNINGS_FISCAL_CONFIG_SHA256` | Must equal packaged frozen configuration digest; fail closed on mismatch/missing value |
+| `EARNINGS_OPENAI_SECRET_ARN` | Complete dedicated Secrets Manager secret ARN |
+| `EARNINGS_OUTPUT_QUEUE_URL` | Operator output peeking only; optional for worker |
 
-CI builds the exact release artifact. Manually dispatched Deploy verifies it,
-shows the infrastructure diff, and requires protected production approval. Complete
-implementation and concrete release evidence before approval. Milestone 6 first
-deploys disabled, verifies secret/provider/alarm/output setup, inspects backlog,
-then enables through the protected workflow. Process all retained notifications;
-no silent purge/skip or automatic historical backfill. Completion requires real
-queue-triggered EPS receipt in inspection SQS beyond an SNS acknowledgment/direct
-invoke. Build Linux-compatible assets before synthesis and verify actual state.
+Lease is 360 seconds; durably reserve at most three application attempts before
+preparation/secret/provider work, including crashes. SDK retries are zero. Per-stage
+persistence/publication failures exhaust after three; explicit `retry` rearms stage
+recovery without resetting provider reservations. Saved-response recovery avoids
+S3/provider work; saved-event publication resends identical bytes without inference.
+Accepted/empty/review completion acknowledges normally; failed/busy/stale processing
+remains unacknowledged for the input queue's eventual DLQ. Invalid notifications
+have no valid work identity: safe handler diagnostics and the queue/DLQ retain them.
 
-Routine releases preserve consumption state with one normal release and no
-automatic disable/enable cycle. Pausing is deliberate. Rollback checks storage/
-schema compatibility and consumption settings while retaining history. Cloud setup
-and deployment remain Milestone 6. See AWS_RUNTIME for existing release tools and target prerequisites.
+Read-only `earnings-ops inspect/event/list` uses table access without provider secret
+access. `retry` and `reprocess --run-id ...` can incur charges/publish; `output` peeks
+SQS without deletion. See exact commands and caveats in OFFLINE_PROCESSING. Output
+inspection retains queue send time separately from view time. The output queue/operator policies are deployed and direct-smoke receipt is verified. Timing records include receipt stages, first-claim
+and outcome checkpoints, publication attempt count/start/ack, readiness-to-ack and
+last publication duration. Handler logs additionally record queue delay and invocation/processing timing;
+alarms cover queue and processing failures. Separate catch-up delay from fresh steady-state latency; do not infer
+discovery time from SEC `filed_at`.
+
+## Runtime resources
+
+Retain producer SNS → earnings SQS → Python Lambda → earnings SNS → inspection SQS.
+Region `us-east-1`, stack `finbot-earnings-prod`; source
+bucket/topic remain producer-owned. Existing table/queue/topic construct IDs stay
+stable. `ValidatedEarnings` / `finbot-earnings-prod-validated` remains the physical
+output topic name for infrastructure compatibility; its payload is `earnings.extracted`.
+No old EPS records are migrated or republished.
+
+`Settings` rejects legacy model overrides and requires the packaged fiscal digest,
+earnings-owned secret name and a valid configured alarm email (changes require review). `OpenAIProjectKey` creates a retained
+empty secret, with no SecretString/random value in the template. It uses the service
+managed key; the worker only gets GetSecretValue for its exact ARN. Optional source
+KMS decrypt remains scoped to the configured key and S3 service. Bedrock access is
+removed. Worker table access includes Query and transactional DeleteItem needed to
+remove old status rows; it has no Scan or source writes.
+
+OutputInspection retains raw EPS events for 14 days, with an SNS subscription,
+source-topic/account-scoped send policies and separate output delivery DLQ. The
+unattached OperatorInspection/OperatorRecovery managed policies distinguish table
+and output inspection from charged inference/publication access. The runbook lists
+separate administrative permissions needed for live replay and redrive.
+
+Lambda remains Python 3.13/x86_64, 1024 MiB, 300 seconds, batch one, partial batch
+responses, 1800-second input visibility and five receives before DLQ. The SQS
+event-source mapping caps queue-driven concurrency at two. The function has no
+reserved concurrency and shares the regional account pool; other Lambda workloads
+can delay processing when that pool is exhausted. Other invocation paths do not
+inherit the SQS cap. Removing the reservation does not mean setting it to zero,
+which would throttle all worker invocations.
+The 360-second work lease exceeds invocation timeout. These are initial bounded
+settings. The user reports 2M TPM and 5,000 RPM for the chosen model; the
+observed complete smoke is within these limits. Real traffic will guide tuning. Do not
+claim a verified throughput estimate. Alarms cover work/input-delivery/output-delivery
+DLQs, SNS output delivery failure, input age, worker errors/throttles and caught
+processing failures. The email subscription is confirmed and its controlled topic test was received.
+No spending alarms, caps or application funding automation are implemented.

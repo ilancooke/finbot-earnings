@@ -2,7 +2,7 @@
 
 No scoring, credentials, provider calls, sibling imports or operational writes.
 Reference fingerprints are exported independently in the evals environment; see
-docs/PRODUCTION_PARITY.md. Missing or changed artifacts fail the audit.
+the historical docs/PRODUCTION_PARITY.md at commit 43524394. Missing or changed artifacts fail the audit.
 """
 from argparse import ArgumentParser
 from base64 import b64decode
