@@ -22,15 +22,14 @@ from scripts.authorization import (ENVIRONMENTS, POLICY, PROOF_CHECKS, QUALIFICA
 from scripts.build_lambda import canonical, sha256
 from scripts.release_aws import AWS, verify_health
 from scripts.release_core import require
+from scripts.repository_identity import REPOSITORY, SUBJECT
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "ilancooke/finbot-earnings"
-SUBJECT = "repo:ilancooke@8453151/finbot-earnings@1350331204"
 FLAG = "EARNINGS_DELIVERY_ENABLED"
 
 
 def gh(path):
-    return json.loads(subprocess.check_output(["gh", "api", "repos/" + REPOSITORY + "/" + path], stderr=subprocess.PIPE))
+    return json.loads(subprocess.check_output(["gh", "api", "repos/" + REPOSITORY + ("/" + path if path else "")], stderr=subprocess.PIPE))
 
 
 def inspect_github(commit, get=gh):

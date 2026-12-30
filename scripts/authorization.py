@@ -3,7 +3,8 @@ from datetime import datetime
 import json
 import re
 
-from scripts.build_lambda import sha256
+from scripts.build_lambda import canonical, sha256
+from scripts.check_repository_rename import OLD, NEW, previous_access
 from scripts.release_core import require, valid_release
 
 POLICY = "owner-reviewed-main-v1"
@@ -51,7 +52,35 @@ def github_gates(environments, oidc, repository, subject_prefix):
             and oidc.get("use_immutable_subject") is True and oidc.get("sub_claim_prefix") == subject_prefix, "unsafe_oidc")
 
 
-def validate_proof(value, settings, read, access, *, repository, subject_prefix):
+def validate_proof(value, settings, read, access, *, repository, subject_prefix, documents=None):
+    if type(value.get("schema_version")) is int and value["schema_version"] == 3:
+        require(repository == "ilancooke/finbot-evidence" and subject_prefix == NEW
+                and documents and sha256(canonical(documents)) == access, "wrong_rename_identity")
+        old = sha256(canonical(previous_access(documents)))
+        parent = read_evidence(read, value["previous_authorization"])
+        validate_v2(parent, settings, read, old, "ilancooke/finbot-earnings", OLD)
+        identity(value, settings)
+        github_gates(value["environments"], value["oidc"], repository, subject_prefix)
+        q = read_evidence(read, value["qualification_evidence"])
+        require(value["deployment_policy"] == POLICY and value["access_sha256"] == access
+                and value["checks"].keys() == set(PROOF_CHECKS) and all(v is True for v in value["checks"].values()),
+                "invalid_renewal")
+        qualification(q, access, value["qualification_release"], value["source_commit"])
+        require(q["release"] != parent["qualification_release"] and q["source_commit"] != parent["source_commit"],
+                "stale_qualification")
+        return True
+    return validate_v2(value, settings, read, access, repository, subject_prefix)
+
+
+def qualification(q, access, release, commit):
+    require(re.fullmatch(r"[1-9][0-9]*-[1-9][0-9]*", release) and re.fullmatch(r"[a-f0-9]{40}", commit)
+            and canonical(q) == canonical(dict(schema_version=2, deployment_policy=POLICY,
+                checks={k: k != "github_gates_verified" for k in PROOF_CHECKS}, access_sha256=access,
+                source_commit=commit, release=release, operation="same_verified_bytes_code_location_update")),
+            "invalid_rename_qualification")
+
+
+def validate_v2(value, settings, read, access, repository, subject_prefix):
     require(type(value.get("schema_version")) is int and value["schema_version"] == 2
             and value.get("deployment_policy") == POLICY, "unsupported_authorization_policy")
     identity(value, settings)

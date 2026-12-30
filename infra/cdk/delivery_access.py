@@ -10,8 +10,9 @@ from pathlib import Path
 from aws_cdk import CfnOutput, RemovalPolicy, Stack
 from aws_cdk import aws_iam as iam, aws_s3 as s3
 
+from scripts.repository_identity import SUBJECT
+
 PREFIX = "finbot-earnings"
-SUBJECT = "repo:ilancooke@8453151/finbot-earnings@1350331204"
 
 
 class DeliveryAccessStack(Stack):

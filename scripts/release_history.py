@@ -64,6 +64,7 @@ class History:
         receipt = json.loads(raw)
         self.require(receipt["release"] == identifier and receipt["result"] == "verified"
                      and pointer["sha256"] == digest(raw), "invalid_pointer")
+        self.pointer_version = response["VersionId"]
         self.pointer_etag = response["ETag"]
         return receipt
 

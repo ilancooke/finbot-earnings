@@ -25,10 +25,10 @@ from scripts.release_core import (Blocked, require, valid_release, verify_artifa
     classify, compatibility, rollback_template, reuse_identical_version, public_summary, change_summary, without_metadata, zip_entries)
 from scripts.release_aws import AWS, bindings, verify_health
 
+from scripts.repository_identity import REPOSITORY, github_setup, trusted_main
 from scripts.service_release import SERVICE, RUNTIME_LOCK, VERIFIER
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "ilancooke/finbot-" + SERVICE
 PREFIX = SERVICE.upper()
 SOURCE = "finbot_" + SERVICE
 PRIVATE_CONTEXT = {}
@@ -43,12 +43,11 @@ def github(path):
 
 
 def verify_github(commit):
-    require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY and os.environ.get("GITHUB_REF") == "refs/heads/main",
+    require(trusted_main(),
             "untrusted_workflow")
     require(os.environ.get("GITHUB_EVENT_NAME") in {"push", "workflow_dispatch"}, "untrusted_workflow")
     require(github("git/ref/heads/main")["object"]["sha"] == commit, "superseded_main")
-    specification = json.loads((ROOT / "infra/delivery/phase0-setup.json").read_text())
-    for environment in specification["github"]["environments"]:
+    for environment in github_setup()["environments"]:
         name = environment["name"]
         actual = github("environments/" + name)
         require(actual.get("can_admins_bypass") is False and actual.get("deployment_branch_policy") ==

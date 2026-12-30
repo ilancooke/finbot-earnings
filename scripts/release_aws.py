@@ -2,7 +2,6 @@
 import base64
 from copy import deepcopy
 import json
-from pathlib import Path
 import re
 import time
 
@@ -16,6 +15,7 @@ from scripts.build_lambda import canonical, sha256
 from scripts.release_core import (Blocked, require, resources, single, compatibility, verify_artifact,
                                   check_alias_template, code_b64, valid_release)
 
+from scripts.repository_identity import REPOSITORY, SUBJECT
 from scripts.authorization import PROOF_CHECKS, read_evidence, validate_proof
 STABLE = {"CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_ROLLBACK_COMPLETE"}
 CONFIG_KEYS = ("Runtime", "Role", "Handler", "Description", "Timeout", "MemorySize", "Environment", "VpcConfig",
@@ -108,9 +108,9 @@ class AWS(History):
         if not self.settings["automatic_application_enabled"]:
             return False
         value = read_evidence(self.get, self.settings["permissions_proof"])
-        specification = json.loads((Path(__file__).resolve().parents[1] / "infra/delivery/phase0-setup.json").read_text())["github"]
         return validate_proof(value, self.settings, self.get, self.access_fingerprint(),
-            repository=specification["repository"], subject_prefix=specification["oidc_subject_prefix"])
+            repository=REPOSITORY, subject_prefix=SUBJECT,
+            documents=getattr(self, "_documents", None))
 
     def access_fingerprint(self):
         # One client per job. Apply checks again with fresh clients.
@@ -119,6 +119,10 @@ class AWS(History):
         return self._access
 
     def _read_access(self):
+        self._documents = self.access_documents()
+        return sha256(canonical(self._documents))
+
+    def access_documents(self):
         result = {}
         worker = self.settings["worker_role_arn"].rsplit("/", 1)[-1]
         for name in (worker, "finbot-earnings-delivery-plan", "finbot-earnings-delivery-application",
@@ -138,7 +142,7 @@ class AWS(History):
         arn = f"arn:aws:iam::{self.settings['account']}:policy/finbot-earnings-runtime-boundary"
         policy = self.iam.get_policy(PolicyArn=arn)["Policy"]
         result["runtime_boundary"] = self.iam.get_policy_version(PolicyArn=arn, VersionId=policy["DefaultVersionId"])["PolicyVersion"]["Document"]
-        return sha256(canonical(result))
+        return result
 
     def drift(self, *, sleep=time.sleep):
         template = self.cf.get_template(StackName=self.settings["stack"], TemplateStage="Original")["TemplateBody"]

@@ -9,6 +9,7 @@ import pytest
 
 from infra.cdk.delivery_access import DeliveryAccessStack
 from scripts.prepare_delivery_setup import prepare
+from scripts.repository_identity import REPOSITORY, SUBJECT
 
 ROOT = Path(__file__).parents[1]
 
@@ -44,7 +45,7 @@ def test_oidc_three_separate_exact_environment_subjects(access):
         conditions = statement["Condition"]["StringEquals"]
         assert conditions["token.actions.githubusercontent.com:aud"] == "sts.amazonaws.com"
         subjects.add(conditions["token.actions.githubusercontent.com:sub"])
-    assert subjects == {"repo:ilancooke@8453151/finbot-earnings@1350331204:environment:" + name
+    assert subjects == {SUBJECT + ":environment:" + name
                         for name in ("production-plan", "production", "production-infrastructure")}
 
 
@@ -123,6 +124,9 @@ def test_one_setup_entrypoint_prepares_private_payloads_without_activation(tmp_p
     destination = prepare(setup, tmp_path / "review")
     assert destination.stat().st_mode & 0o777 == 0o700
     assert all(p.stat().st_mode & 0o777 == 0o600 for p in destination.rglob("*") if p.is_file())
+    github = json.loads((destination / "github-environments.json").read_text())
+    assert github["repository"] == REPOSITORY
+    assert github["oidc_subject_prefix"] == SUBJECT
     bindings = json.loads((destination / "bindings.local.json").read_text())
     assert bindings["automatic_application_enabled"] is False and bindings["permissions_proof"] is None
     assert json.loads((destination / "review.local.json").read_text())["applied"] is False
@@ -150,3 +154,24 @@ def test_fresh_setup_policy_example_is_unqualified_and_versioned(tmp_path):
     assert proof["checks"] == {k: False for k in PROOF_CHECKS}
     assert "independent_workflow_protection" not in proof["checks"]
     assert set(proof["qualification_evidence"]) == set(proof["policy_evidence"]) == {"key", "version_id", "sha256"}
+
+
+def test_access_rename_is_limited_to_three_exact_subjects(access):
+    from scripts.check_repository_rename import OLD, NEW, check, renamed_template
+    from scripts.release_core import Blocked
+
+    assert SUBJECT in (OLD, NEW)
+    original = json.loads(json.dumps(access).replace(NEW, OLD))
+    proposed = json.loads(json.dumps(access).replace(OLD, NEW))
+    check(original, proposed)
+    assert renamed_template(original) == proposed
+    with pytest.raises(Blocked):
+        check(original, original)
+    changed = deepcopy(proposed)
+    changed["Resources"]["PlanDAF4E53A"]["Properties"]["RoleName"] += "-other"
+    with pytest.raises(Blocked):
+        check(original, changed)
+    with pytest.raises(Blocked):
+        check(json.loads(json.dumps(original).replace(OLD, "*")), proposed)
+    with pytest.raises(Blocked):
+        check(original, json.loads(json.dumps(proposed).replace(NEW, NEW + "*")))

@@ -7,6 +7,7 @@ import pytest
 from scripts.authorization import POLICY, PROOF_CHECKS, QUALIFICATION_CHECKS, read_evidence, validate_proof
 from scripts.build_lambda import canonical, sha256
 from scripts.release_aws import AWS
+from scripts.repository_identity import SUBJECT
 from scripts.release_core import Blocked
 from tests.test_delivery_release import config, COMMIT
 
@@ -37,7 +38,7 @@ def authorization(config):
             branches=[dict(name="main", type="branch")], custom_app_ids=[],
             reviewers=[dict(type="User", id=8453151)] if n == "production-infrastructure" else [])
             for n in ("production-plan", "production", "production-infrastructure")},
-        oidc=dict(use_immutable_subject=True, sub_claim_prefix="repo:ilancooke@8453151/finbot-earnings@1350331204"))
+        oidc=dict(use_immutable_subject=True, sub_claim_prefix=SUBJECT))
     proof = {k: policy[k] for k in ("account", "stack", "application_executor_arn", "access_sha256", "qualification_release", "source_commit")}
     proof.update(schema_version=2, deployment_policy=POLICY, qualification_evidence=qref,
         policy_evidence=store("policy", policy), checks={k: True for k in PROOF_CHECKS})
@@ -133,3 +134,12 @@ def test_fresh_access_is_compared_on_each_new_job(authorization):
     aws, _, _, _, _, _ = authorization
     aws.access_fingerprint = lambda: "changed"
     with pytest.raises(Blocked, match="changed_effective_access"): aws.proof()
+
+
+def test_other_repository_cannot_authorize_even_with_matching_access(authorization):
+    from scripts.check_repository_rename import OLD, NEW
+    aws, _, policy, _, _, publish = authorization
+    policy["oidc"]["sub_claim_prefix"] = NEW if SUBJECT == OLD else OLD
+    publish()
+    with pytest.raises(Blocked, match="unsafe_oidc"):
+        aws.proof()

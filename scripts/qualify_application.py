@@ -86,7 +86,8 @@ def main():
     # Deployment tooling changes were explicitly reviewed in the preceding owner gate.
     verify_github(commit)
     archive = "releases/"+identifier+"/"
-    aws.immutable(archive+"qualification-intent.json",canonical(dict(baseline=before,target=target,commit=commit)))
+    aws.immutable(archive+"qualification-intent.json",canonical(dict(baseline=before, target=target, commit=commit,
+        parent_version=aws.pointer_version, bindings_sha256=sha256(canonical(aws.settings)))))
     aws.update(target,"application",identifier)
     after=aws.snapshot()
     verify_health(after,target,manifest,aws.settings)

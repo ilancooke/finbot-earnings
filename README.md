@@ -13,6 +13,10 @@ retain owner review, and unsupported changes block. Earnings no longer uses the
 Deploy Guard App. See the [completed cutover and recovery](docs/CICD_POLICY_TRANSITION.md),
 [delivery setup](docs/CICD_DELIVERY.md) and [operator runbook](docs/RELEASE_RUNBOOK.md).
 
+For the planned [repository rename](docs/REPOSITORY_RENAME.md), keep the service
+and ZIP artifact names unchanged. Manual qualification requires main and
+`EARNINGS_DELIVERY_ENABLED=false` in addition to owner review and disabled automatic mode.
+
 The phase-0 inspection verified that discovery timestamp passthrough and complete
 6-K capacity configuration `eps-openai-luna-v7-v3` were already deployed. Optional
 `FilingReady.discovered_at` is preserved in `earnings.extracted.source.discovered_at`;

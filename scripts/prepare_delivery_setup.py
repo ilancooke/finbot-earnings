@@ -10,6 +10,7 @@ from aws_cdk import App, Environment
 from infra.cdk.delivery_access import DeliveryAccessStack
 from scripts.build_lambda import canonical, sha256
 from scripts.release_core import require
+from scripts.repository_identity import github_setup
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +47,7 @@ def prepare(setup, output):
     stack = DeliveryAccessStack(app, "finbot-earnings-delivery-access", setup=setup,
         env=Environment(account=setup["account"], region=setup["region"]))
     assembly = app.synth(validate_on_synthesis=True)
-    environment = json.loads((ROOT / "infra/delivery/phase0-setup.json").read_text())["github"]
+    environment = github_setup()
     for item in environment["environments"]:
         if item["name"] == "production":
             item["api_body"]["reviewers"] = [{"type": "User", "id": 8453151}]

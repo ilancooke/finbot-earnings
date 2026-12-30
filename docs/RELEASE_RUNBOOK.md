@@ -21,6 +21,10 @@ Actual supported infrastructure/settings changes require owner approval; unknown
 changes block, including before an approved apply. Fiscal, artifact, baseline,
 permission, rollback and consumption safeguards remain.
 
+For the [repository rename](REPOSITORY_RENAME.md), keep delivery closed until
+authorization is renewed. Manual qualification requires an explicit
+`EARNINGS_DELIVERY_ENABLED=false` at both the review and execution jobs.
+
 ## Normal release
 
 | Change | Operator action | Pipeline behavior |

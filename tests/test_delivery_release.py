@@ -362,6 +362,8 @@ def test_trusted_main_planner_uses_exact_ci_bytes_and_selects_one_path(applicati
 
 def test_pull_request_stale_main_and_bypassed_review_are_rejected(monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", release.REPOSITORY)
+    monkeypatch.setenv("GITHUB_REPOSITORY_ID", "1350331204")
+    monkeypatch.setenv("GITHUB_REPOSITORY_OWNER_ID", "8453151")
     monkeypatch.setenv("GITHUB_REF", "refs/pull/1/merge")
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     monkeypatch.setattr(release, "github", lambda path: pytest.fail("PR must be rejected before API/AWS access"))
@@ -483,6 +485,8 @@ def test_runtime_and_deployment_failure_diagnostics_remain_private(monkeypatch, 
 def test_owner_and_additional_reviewer_is_rejected(monkeypatch):
     module = release
     monkeypatch.setenv("GITHUB_REPOSITORY", module.REPOSITORY)
+    monkeypatch.setenv("GITHUB_REPOSITORY_ID", "1350331204")
+    monkeypatch.setenv("GITHUB_REPOSITORY_OWNER_ID", "8453151")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     reviewers = [{"type": "User", "reviewer": {"id": 8453151}}]
@@ -539,6 +543,7 @@ def test_qualification_stops_on_unexpected_permissions(target, artifact, config,
             reject()
         raise ClientError({'Error': {'Code':'PreconditionFailed'}}, 'PutObject')
     class QualificationAWS:
+        pointer_version = "parent"
         settings = config
         cf = SimpleNamespace(update_stack=update_stack, execute_change_set=reject)
         iam = SimpleNamespace(list_role_policies=lambda **_: {'PolicyNames':['exact']},
@@ -582,6 +587,8 @@ def test_qualification_captures_context_before_github_preflight(config, monkeypa
     import yaml
 
     workflow = yaml.safe_load((ROOT / '.github/workflows/qualify-application.yml').read_text())
+    for job in ("owner-review", "qualify"):
+        assert workflow["jobs"][job]["if"] == "github.ref == 'refs/heads/main' && vars.EARNINGS_DELIVERY_ENABLED == 'false'"
     step = workflow['jobs']['qualify']['steps'][-1]
     assert step['env']['GH_TOKEN'] == '${{ github.token }}'
     aws = Mock()
@@ -656,6 +663,8 @@ def test_docs_or_tooling_only_planning_compares_target_without_git_path_review(a
 @pytest.mark.parametrize("name", ["production-plan", "production"])
 def test_preflight_rejects_a_second_application_review_gate(name, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", release.REPOSITORY)
+    monkeypatch.setenv("GITHUB_REPOSITORY_ID", "1350331204")
+    monkeypatch.setenv("GITHUB_REPOSITORY_OWNER_ID", "8453151")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     def get(path):

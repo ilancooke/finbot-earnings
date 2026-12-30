@@ -67,3 +67,31 @@ def test_delivery_retry_after_an_attempt_without_a_build():
     data["actions/runs/100/attempts/3/jobs?per_page=100"]["jobs"][0]["name"] = "check"
     with pytest.raises(Blocked, match="ci_check_not_successful"):
         select(COMMIT, "200", "1", "100", "workflow_dispatch", data.__getitem__)
+
+
+def test_evidence_is_never_the_artifact_prefix():
+    with pytest.raises(Blocked, match="missing_validated_image_output"):
+        select(COMMIT, "100", "1", "", "push", validated_artifact="evidence-application-100-1")
+    data = payloads()
+    data["actions/runs/100/artifacts?per_page=100"]["artifacts"][0]["name"] = "evidence-application-100-2"
+    with pytest.raises(Blocked, match="ci_artifact_expired_or_missing"):
+        select(COMMIT, "200", "1", "100", "workflow_dispatch", data.__getitem__)
+
+
+@pytest.mark.parametrize("wrong", ["GITHUB_REPOSITORY", "GITHUB_REPOSITORY_ID", "GITHUB_REPOSITORY_OWNER_ID"])
+def test_wrong_identity_blocks_selection_and_deployment(monkeypatch, wrong):
+    from scripts import release, select_artifact
+    from scripts.repository_identity import trusted_main
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+    monkeypatch.setenv("GITHUB_REPOSITORY", release.REPOSITORY)
+    monkeypatch.setenv("GITHUB_REPOSITORY_ID", "1350331204")
+    monkeypatch.setenv("GITHUB_REPOSITORY_OWNER_ID", "8453151")
+    assert trusted_main()
+    other = "ilancooke/finbot-evidence" if release.REPOSITORY.endswith("earnings") else "ilancooke/finbot-earnings"
+    monkeypatch.setenv(wrong, other if wrong == "GITHUB_REPOSITORY" else "1")
+    assert not trusted_main()
+    monkeypatch.setattr(select_artifact, "select", lambda *a, **kw: pytest.fail("must reject before lookup"))
+    assert select_artifact.main() == 1
+    with pytest.raises(Blocked, match="untrusted_workflow"):
+        release.verify_github(COMMIT)
