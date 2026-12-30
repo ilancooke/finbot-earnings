@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-REPOSITORY_NAME = "finbot-earnings"
+REPOSITORY_NAME = "finbot-evidence"
 REPOSITORY_ID = "1350331204"
 OWNER_ID = "8453151"
 REPOSITORY = f"ilancooke/{REPOSITORY_NAME}"
