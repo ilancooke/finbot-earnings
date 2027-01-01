@@ -95,6 +95,11 @@ end-to-end event delivery. No replay, paid smoke, redrive or email send is added
 
 ## Pause, retry and rollback
 
+**Currently off.** On 2027-01-01 the owner approved disabling the SQS mapping directly in
+AWS and setting `EARNINGS_DELIVERY_ENABLED=false`, ahead of retiring this worker. The protected
+`consumption_enabled` setting still says true, so the live mapping differs from the template.
+Reconcile them before any new release. Re-enabling the mapping processes filings still queued.
+
 For a deliberate pause, change protected `consumption_enabled` to false and start
 a fresh reviewed main release. It disables the existing SQS mapping while retaining
 messages/history/configuration. Resume is another reviewed setting change. There is
